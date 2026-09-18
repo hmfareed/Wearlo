@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "seed": "tsx src/scripts/seed.ts"
+    "seed": "tsx src/scripts/seed.ts",
+    "test:auth": "tsx src/scripts/test-auth.ts"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

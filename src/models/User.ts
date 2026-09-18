@@ -21,6 +21,8 @@ export interface IUser extends Document {
   addresses: IAddress[];
   isActive: boolean;
   emailVerified?: Date;
+  resetPasswordToken?: string;
+  resetPasswordExpire?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -63,6 +65,8 @@ const UserSchema = new Schema<IUser>(
     addresses: [AddressSchema],
     isActive: { type: Boolean, default: true },
     emailVerified: { type: Date },
+    resetPasswordToken: { type: String, select: false },
+    resetPasswordExpire: { type: Date, select: false },
   },
   {
     timestamps: true,

@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import crypto from "crypto";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 
@@ -12,6 +13,17 @@ export interface SessionPayload {
   email: string;
   name: string;
   role: "CUSTOMER" | "ADMIN";
+}
+
+export function generateResetToken(): { rawToken: string; hashedToken: string; expires: Date } {
+  const rawToken = crypto.randomBytes(32).toString("hex");
+  const hashedToken = crypto.createHash("sha256").update(rawToken).digest("hex");
+  const expires = new Date(Date.now() + 1000 * 60 * 60); // 1 hour expiration
+  return { rawToken, hashedToken, expires };
+}
+
+export function hashToken(token: string): string {
+  return crypto.createHash("sha256").update(token).digest("hex");
 }
 
 export async function hashPassword(password: string): Promise<string> {
