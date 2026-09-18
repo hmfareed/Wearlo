@@ -493,3 +493,355 @@ export async function getCustomersAction(): Promise<ActionResult<any[]>> {
   }
 }
 
+/**
+ * Fetch a single product by ID with its populated category and all variants
+ */
+export async function getProductByIdAction(productId: string): Promise<ActionResult<any>> {
+  try {
+    await requireAdmin();
+    await connectDB();
+
+    const product = await Product.findById(productId).populate("category", "name slug").lean();
+    if (!product) {
+      return { success: false, error: "Product not found." };
+    }
+
+    const variants = await Variant.find({ productId: product._id }).lean();
+
+    return {
+      success: true,
+      data: {
+        ...product,
+        _id: (product._id as any).toString(),
+        category: product.category
+          ? {
+              ...product.category,
+              _id: ((product.category as any)._id || product.category).toString(),
+            }
+          : null,
+        variants: variants.map((v) => ({
+          ...v,
+          _id: (v._id as any).toString(),
+          productId: (v.productId as any).toString(),
+        })),
+      },
+    };
+  } catch (err: any) {
+    return { success: false, error: err.message || "Failed to load product." };
+  }
+}
+
+export interface UpdateProductInput {
+  name: string;
+  slug: string;
+  description: string;
+  categoryId: string;
+  brand?: string;
+  images: string[];
+  tags: string[];
+  featured?: boolean;
+  status?: "DRAFT" | "ACTIVE" | "OUT_OF_STOCK" | "ARCHIVED";
+  variants: {
+    _id?: string;
+    sku: string;
+    size: string;
+    color: string;
+    price: number;
+    compareAtPrice?: number;
+    stock: number;
+    status?: "ACTIVE" | "INACTIVE";
+  }[];
+}
+
+/**
+ * Update an existing product and reconcile its variants
+ */
+export async function updateProductAction(
+  productId: string,
+  input: UpdateProductInput
+): Promise<ActionResult<any>> {
+  try {
+    await requireAdmin();
+    await connectDB();
+
+    if (!input.name || !input.slug || !input.categoryId) {
+      return { success: false, error: "Name, slug, and category are required." };
+    }
+
+    if (!input.variants || input.variants.length === 0) {
+      return { success: false, error: "At least one product variant is required." };
+    }
+
+    const product = await Product.findById(productId);
+    if (!product) {
+      return { success: false, error: "Product not found." };
+    }
+
+    // Slug collision check
+    const existingSlug = await Product.findOne({
+      slug: input.slug.toLowerCase().trim(),
+      _id: { $ne: productId },
+    });
+    if (existingSlug) {
+      return { success: false, error: "Another product with this slug already exists." };
+    }
+
+    // Update product core fields
+    product.name = input.name.trim();
+    product.slug = input.slug.toLowerCase().trim();
+    product.description = input.description;
+    product.category = input.categoryId as any;
+    product.brand = input.brand?.trim() || "Wearlo";
+    product.images =
+      input.images.length > 0
+        ? input.images
+        : ["https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800"];
+    product.tags = input.tags;
+    product.featured = input.featured ?? false;
+    if (input.status) {
+      product.status = input.status;
+    }
+    await product.save();
+
+    // Reconcile variants
+    const submittedVariantIds = input.variants
+      .filter((v) => v._id)
+      .map((v) => v._id as string);
+
+    // Deactivate or soft-archive existing variants that are removed from the form
+    await Variant.updateMany(
+      {
+        productId: product._id,
+        _id: { $nin: submittedVariantIds },
+      },
+      { status: "INACTIVE" }
+    );
+
+    for (const v of input.variants) {
+      if (v._id) {
+        // Existing variant: check for stock modifications to log audit trail
+        const existingVar = await Variant.findById(v._id);
+        if (existingVar) {
+          const diff = Number(v.stock) - existingVar.stock;
+          existingVar.sku = v.sku.toUpperCase().trim();
+          existingVar.size = v.size.trim();
+          existingVar.color = v.color.trim();
+          existingVar.price = Number(v.price);
+          existingVar.compareAtPrice = v.compareAtPrice ? Number(v.compareAtPrice) : undefined;
+          existingVar.stock = Number(v.stock);
+          if (v.status) existingVar.status = v.status;
+          await existingVar.save();
+
+          if (diff !== 0) {
+            await InventoryTransaction.create({
+              productId: product._id,
+              variantId: existingVar._id,
+              type: diff > 0 ? "STOCK_ADDED" : "STOCK_REMOVED",
+              quantityChange: diff,
+              previousStock: existingVar.stock - diff,
+              newStock: Number(v.stock),
+              reference: "Product Edit Adjustment",
+            });
+          }
+        }
+      } else {
+        // Newly added variant row
+        const newVar = await Variant.create({
+          productId: product._id,
+          sku: v.sku.toUpperCase().trim(),
+          size: v.size.trim(),
+          color: v.color.trim(),
+          price: Number(v.price),
+          compareAtPrice: v.compareAtPrice ? Number(v.compareAtPrice) : undefined,
+          stock: Number(v.stock),
+          status: "ACTIVE",
+        });
+
+        await InventoryTransaction.create({
+          productId: product._id,
+          variantId: newVar._id,
+          type: "STOCK_ADDED",
+          quantityChange: Number(v.stock),
+          previousStock: 0,
+          newStock: Number(v.stock),
+          reference: "Added via Product Edit",
+        });
+      }
+    }
+
+    revalidatePath("/admin/products");
+    revalidatePath(`/admin/products/${productId}/edit`);
+    revalidatePath("/admin/inventory");
+    revalidatePath("/admin");
+    revalidatePath("/shop");
+    revalidatePath(`/products/${product.slug}`);
+
+    return {
+      success: true,
+      message: "Product updated successfully.",
+      data: {
+        ...product.toObject(),
+        _id: product._id.toString(),
+      },
+    };
+  } catch (err: any) {
+    console.error("Update Product Error:", err);
+    return { success: false, error: err.message || "Failed to update product." };
+  }
+}
+
+/**
+ * Deep-clone an existing product and all its variants with unique SKUs and slug
+ */
+export async function duplicateProductAction(productId: string): Promise<ActionResult<any>> {
+  try {
+    await requireAdmin();
+    await connectDB();
+
+    const original = await Product.findById(productId).lean();
+    if (!original) {
+      return { success: false, error: "Original product not found." };
+    }
+
+    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+    const newName = `${original.name} (Copy)`;
+    let newSlug = `${original.slug}-copy-${randomSuffix}`;
+
+    let exists = await Product.findOne({ slug: newSlug });
+    while (exists) {
+      newSlug = `${original.slug}-copy-${Date.now().toString().slice(-6)}`;
+      exists = await Product.findOne({ slug: newSlug });
+    }
+
+    const clonedProduct = await Product.create({
+      name: newName,
+      slug: newSlug,
+      description: original.description,
+      category: original.category,
+      brand: original.brand || "Wearlo",
+      images: original.images || [],
+      tags: original.tags || [],
+      featured: false,
+      status: "DRAFT", // Cloned items start as DRAFT
+      salesCount: 0,
+      viewCount: 0,
+    });
+
+    const originalVariants = await Variant.find({ productId: original._id }).lean();
+    for (const v of originalVariants) {
+      const newSku = `${v.sku}-CP${randomSuffix}`.toUpperCase();
+      const newVar = await Variant.create({
+        productId: clonedProduct._id,
+        sku: newSku,
+        size: v.size,
+        color: v.color,
+        price: v.price,
+        compareAtPrice: v.compareAtPrice,
+        stock: v.stock,
+        status: "ACTIVE",
+      });
+
+      await InventoryTransaction.create({
+        productId: clonedProduct._id,
+        variantId: newVar._id,
+        type: "STOCK_ADDED",
+        quantityChange: v.stock,
+        previousStock: 0,
+        newStock: v.stock,
+        reference: `Cloned from ${original.name} (#${v.sku})`,
+      });
+    }
+
+    revalidatePath("/admin/products");
+    revalidatePath("/admin/inventory");
+    revalidatePath("/admin");
+
+    return {
+      success: true,
+      message: `Product duplicated successfully as "${newName}".`,
+      data: {
+        ...clonedProduct.toObject(),
+        _id: clonedProduct._id.toString(),
+      },
+    };
+  } catch (err: any) {
+    console.error("Duplicate Product Error:", err);
+    return { success: false, error: err.message || "Failed to duplicate product." };
+  }
+}
+
+/**
+ * Delete or archive a product and update associated variants
+ */
+export async function deleteProductAction(
+  productId: string,
+  permanent: boolean = false
+): Promise<ActionResult> {
+  try {
+    await requireAdmin();
+    await connectDB();
+
+    const product = await Product.findById(productId);
+    if (!product) {
+      return { success: false, error: "Product not found." };
+    }
+
+    if (permanent) {
+      await Variant.deleteMany({ productId });
+      await Product.findByIdAndDelete(productId);
+    } else {
+      product.status = "ARCHIVED";
+      await product.save();
+      await Variant.updateMany({ productId }, { status: "INACTIVE" });
+    }
+
+    revalidatePath("/admin/products");
+    revalidatePath("/admin/inventory");
+    revalidatePath("/admin");
+    revalidatePath("/shop");
+
+    return {
+      success: true,
+      message: permanent ? "Product permanently removed." : "Product archived successfully.",
+    };
+  } catch (err: any) {
+    return { success: false, error: err.message || "Failed to delete product." };
+  }
+}
+
+/**
+ * Quick toggle for product active/draft/archived status
+ */
+export async function toggleProductStatusAction(
+  productId: string,
+  newStatus: "ACTIVE" | "DRAFT" | "ARCHIVED"
+): Promise<ActionResult> {
+  try {
+    await requireAdmin();
+    await connectDB();
+
+    const product = await Product.findById(productId);
+    if (!product) {
+      return { success: false, error: "Product not found." };
+    }
+
+    product.status = newStatus;
+    await product.save();
+
+    revalidatePath("/admin/products");
+    revalidatePath("/admin/inventory");
+    revalidatePath("/admin");
+    revalidatePath("/shop");
+    revalidatePath(`/products/${product.slug}`);
+
+    return {
+      success: true,
+      message: `Product status updated to ${newStatus}.`,
+      data: { status: newStatus },
+    };
+  } catch (err: any) {
+    return { success: false, error: err.message || "Failed to update product status." };
+  }
+}
+
+
