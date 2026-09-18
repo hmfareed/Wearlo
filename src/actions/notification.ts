@@ -69,8 +69,28 @@ export async function markNotificationAsReadAction(notificationId: string): Prom
     await connectDB();
     await Notification.findByIdAndUpdate(notificationId, { read: true });
     revalidatePath("/account/notifications");
+    revalidatePath("/admin/notifications");
     return { success: true };
   } catch (err: any) {
     return { success: false, error: err.message };
   }
 }
+
+/**
+ * Mark all admin notifications as read
+ */
+export async function markAllAdminNotificationsReadAction(): Promise<ActionResult> {
+  try {
+    const session = await getSession();
+    if (!session || session.role !== "ADMIN") return { success: false, error: "Unauthorized" };
+
+    await connectDB();
+    await Notification.updateMany({ target: "ADMIN", read: false }, { read: true });
+    revalidatePath("/admin/notifications");
+    revalidatePath("/admin");
+    return { success: true };
+  } catch (err: any) {
+    return { success: false, error: err.message };
+  }
+}
+
