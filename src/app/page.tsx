@@ -2,12 +2,13 @@ import React from "react";
 import Link from "next/link";
 import { CartDrawer } from "@/components/storefront/CartDrawer";
 import { CartProvider } from "@/context/CartContext";
-import { InteractiveStage } from "@/components/storefront/InteractiveStage";
+import { InteractiveStage, type HeroProduct } from "@/components/storefront/InteractiveStage";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { ShieldCheck, Truck, Sparkles, ArrowRight, Shirt, Image as ImageIcon } from "lucide-react";
 import { connectDB } from "@/lib/db";
 import { Category } from "@/models/Category";
 import { Product } from "@/models/Product";
+import { Variant } from "@/models/Variant";
 
 interface CategoryReferenceItem {
   name: string;
@@ -113,13 +114,50 @@ export default async function HomePage() {
           image: ref.image,
         }));
 
+  // Hero: real ACTIVE products with ACTIVE variants (featured first, then newest).
+  // These drive the InteractiveStage showcase so admin-added products appear on home.
+  const rawProducts = await Product.find({ status: "ACTIVE" })
+    .sort({ featured: -1, createdAt: -1 })
+    .limit(10)
+    .lean();
+
+  const heroProducts: HeroProduct[] = (
+    await Promise.all(
+      rawProducts.map(async (prod) => {
+        const variants = await Variant.find({
+          productId: prod._id,
+          status: "ACTIVE",
+        })
+          .lean();
+        if (variants.length === 0) return null;
+        return {
+          _id: String(prod._id),
+          name: prod.name,
+          slug: prod.slug,
+          description: prod.description || "",
+          images: prod.images || [],
+          variants: variants.map((v) => ({
+            _id: String(v._id),
+            sku: v.sku,
+            size: v.size,
+            color: v.color,
+            price: v.price,
+            ...(v.compareAtPrice != null ? { compareAtPrice: v.compareAtPrice } : {}),
+            stock: v.stock,
+            ...(v.image ? { image: v.image } : {}),
+          } as HeroProduct["variants"][number])),
+        };
+      })
+    )
+  ).filter((p): p is HeroProduct => p !== null);
+
   return (
     <CartProvider>
       <div className="min-h-screen bg-neutral-950 text-neutral-100 flex flex-col selection:bg-amber-500/30">
         <CartDrawer />
 
         {/* Hero: Interactive Garment Showcase Stage matching mockups */}
-        <InteractiveStage />
+        <InteractiveStage products={heroProducts} />
 
         {/* Shop By Category Section */}
         <section className="py-14 md:py-20 w-full bg-neutral-950">

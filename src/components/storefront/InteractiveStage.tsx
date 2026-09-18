@@ -197,45 +197,150 @@ function XTwitterIcon({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
-export function InteractiveStage() {
+export interface HeroVariant {
+  _id: string;
+  sku: string;
+  size: string;
+  color: string;
+  price: number;
+  compareAtPrice?: number;
+  stock: number;
+  image?: string;
+}
+
+export interface HeroProduct {
+  _id: string;
+  name: string;
+  slug: string;
+  description: string;
+  images: string[];
+  variants: HeroVariant[];
+}
+
+const GARMENT_KEYS = ["red", "black", "white", "yellow", "orange", "green", "brown"];
+
+function mapToGarmentKey(color: string): GarmentColor {
+  const normalized = (color || "").toLowerCase();
+  for (const key of GARMENT_KEYS) {
+    if (normalized.includes(key)) return key as GarmentColor;
+  }
+  return "black";
+}
+
+export function InteractiveStage({ products }: { products?: HeroProduct[] }) {
   const router = useRouter();
   const { totalItems, addItem, openCart } = useCart();
 
   const [activeIdx, setActiveIdx] = useState(0);
-  const [selectedSize, setSelectedSize] = useState("Xl");
+  const [selectedSize, setSelectedSize] = useState("");
+  const [selectedColorName, setSelectedColorName] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [addedToast, setAddedToast] = useState(false);
 
-  const activeColor = COLORWAYS[activeIdx];
-  const upcomingIdx = (activeIdx + 1) % COLORWAYS.length;
+  // Real admin products (ACTIVE + has variants). Falls back to mock colorways when empty.
+  const realProducts = (products ?? []).filter((p) => p.variants && p.variants.length > 0);
+  const hasRealProducts = realProducts.length > 0;
+  const slideCount = hasRealProducts ? realProducts.length : COLORWAYS.length;
+  const safeIdx = slideCount > 0 ? activeIdx % slideCount : 0;
+
+  const activeProduct: HeroProduct | undefined = hasRealProducts ? realProducts[safeIdx] : undefined;
+  const upcomingProduct: HeroProduct | undefined = hasRealProducts
+    ? realProducts[(safeIdx + 1) % realProducts.length]
+    : undefined;
+
+  // Real-product derived selection (defaults to first color/size, resets on slide change)
+  const realColors: string[] = activeProduct
+    ? Array.from(new Set(activeProduct.variants.map((v) => v.color)))
+    : [];
+  const effectiveColor = selectedColorName && realColors.includes(selectedColorName)
+    ? selectedColorName
+    : realColors[0] || "";
+  const realColorVariants: HeroVariant[] = activeProduct
+    ? activeProduct.variants.filter((v) => v.color === effectiveColor)
+    : [];
+  const realSizes = Array.from(new Set(realColorVariants.map((v) => v.size)));
+  const effectiveSize = selectedSize && realSizes.includes(selectedSize)
+    ? selectedSize
+    : realSizes[0] || "";
+  const activeVariant: HeroVariant | undefined = realColorVariants.find(
+    (v) => v.size === effectiveSize
+  ) || realColorVariants[0];
+  const isRealOutOfStock = hasRealProducts && (!activeVariant || activeVariant.stock <= 0);
+  const realImage = activeVariant?.image || activeProduct?.images?.[0];
+  const upcomingImage = upcomingProduct
+    ? upcomingProduct.variants[0]?.image || upcomingProduct.images?.[0]
+    : undefined;
+
+  const activeColor = COLORWAYS[safeIdx % COLORWAYS.length];
+  const upcomingIdx = (safeIdx + 1) % COLORWAYS.length;
   const upcomingColor = COLORWAYS[upcomingIdx];
 
+  // Display values: real product when available, else mock colorway (unchanged look)
+  const displayName = hasRealProducts && activeProduct ? activeProduct.name : activeColor.name;
+  const displayDescription = hasRealProducts && activeProduct
+    ? activeProduct.description
+    : activeColor.description;
+  const displayPrice = hasRealProducts && activeVariant ? activeVariant.price : activeColor.price;
+  const displayCompare = hasRealProducts && activeVariant
+    ? activeVariant.compareAtPrice
+    : activeColor.compareAtPrice;
+  const displaySizes: string[] = hasRealProducts ? realSizes : AVAILABLE_SIZES;
+  const displayEffectiveSize = hasRealProducts ? effectiveSize : selectedSize || "Xl";
+  // Keep the signature dark-studio backdrop from the screenshot for real products
+  const displayMobileBg = hasRealProducts
+    ? COLORWAYS[0].mobileBg
+    : activeColor.mobileBg;
+  const displayDesktopBg = hasRealProducts
+    ? COLORWAYS[0].desktopBg
+    : activeColor.desktopBg;
+
   const handleNext = () => {
-    setActiveIdx((prev) => (prev + 1) % COLORWAYS.length);
+    setActiveIdx((prev) => (prev + 1) % slideCount);
+    setSelectedColorName("");
+    setSelectedSize("");
   };
 
   const handlePrev = () => {
-    setActiveIdx((prev) => (prev - 1 + COLORWAYS.length) % COLORWAYS.length);
+    setActiveIdx((prev) => (prev - 1 + slideCount) % slideCount);
+    setSelectedColorName("");
+    setSelectedSize("");
   };
 
   const handleAddToCart = () => {
-    addItem({
-      productId: activeColor.id,
-      productName: activeColor.name,
-      variantId: `${activeColor.id}-${selectedSize.toLowerCase()}`,
-      sku: `WL-${activeColor.id.toUpperCase()}-${selectedSize}`,
-      size: selectedSize,
-      color: activeColor.label,
-      price: activeColor.price,
-      stock: 25,
-      image: undefined,
-    });
+    if (hasRealProducts) {
+      if (!activeProduct || !activeVariant || activeVariant.stock <= 0) return;
+      addItem({
+        productId: activeProduct._id,
+        productName: activeProduct.name,
+        variantId: activeVariant._id,
+        sku: activeVariant.sku,
+        size: activeVariant.size,
+        color: activeVariant.color,
+        price: activeVariant.price,
+        stock: activeVariant.stock,
+        image: activeVariant.image || activeProduct.images[0],
+      });
+    } else {
+      const mockSize = selectedSize || "Xl";
+      addItem({
+        productId: activeColor.id,
+        productName: activeColor.name,
+        variantId: `${activeColor.id}-${mockSize.toLowerCase()}`,
+        sku: `WL-${activeColor.id.toUpperCase()}-${mockSize}`,
+        size: mockSize,
+        color: activeColor.label,
+        price: activeColor.price,
+        stock: 25,
+        image: undefined,
+      });
+    }
 
     setAddedToast(true);
     setTimeout(() => setAddedToast(false), 2500);
   };
 
   const handleBuyNow = () => {
+    if (hasRealProducts && (!activeVariant || activeVariant.stock <= 0)) return;
     handleAddToCart();
     router.push("/checkout");
   };
@@ -246,7 +351,7 @@ export function InteractiveStage() {
           1. MOBILE STUDIO EXPERIENCE (< md) — Exactly Matches media_1789700281419.jpg
           ========================================================================= */}
       <div
-        className={`md:hidden min-h-screen w-full bg-gradient-to-b ${activeColor.mobileBg} text-white flex flex-col justify-between p-4 pb-6 transition-all duration-700 relative`}
+        className={`md:hidden min-h-screen w-full bg-gradient-to-b ${displayMobileBg} text-white flex flex-col justify-between p-4 pb-6 transition-all duration-700 relative`}
       >
         {/* Subtle Ambient Radial Lighting */}
         <div className="absolute inset-0 bg-radial from-white/12 via-transparent to-black/35 pointer-events-none" />
@@ -286,7 +391,44 @@ export function InteractiveStage() {
         <div className="relative z-10 grid grid-cols-12 items-center py-2 flex-1">
           {/* Left Vertical Colorway Rail (Miniature Garment Colorways) */}
           <div className="col-span-4 flex flex-col gap-3.5 z-20 pr-1 max-h-[380px] overflow-y-auto no-scrollbar py-1">
-            {COLORWAYS.filter((c) => c.id !== activeColor.id).map((c) => (
+            {hasRealProducts && activeProduct
+              ? realProducts
+                  .filter((p) => p._id !== activeProduct._id)
+                  .map((p) => {
+                    const thumb = p.variants[0]?.image || p.images?.[0];
+                    return (
+                      <button
+                        key={p._id}
+                        onClick={() => {
+                          const idx = realProducts.findIndex((item) => item._id === p._id);
+                          if (idx !== -1) {
+                            setActiveIdx(idx);
+                            setSelectedColorName("");
+                            setSelectedSize("");
+                          }
+                        }}
+                        className="flex flex-col items-center text-center group cursor-pointer transition-transform active:scale-90"
+                      >
+                        <div className="w-14 h-16 flex items-center justify-center drop-shadow-md group-hover:scale-105 transition-transform overflow-hidden rounded-lg bg-black/30">
+                          {thumb ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={thumb} alt={p.name} className="w-full h-full object-cover" />
+                          ) : (
+                            <HangerGarment
+                              color={mapToGarmentKey(p.variants[0]?.color || "")}
+                              size="sm"
+                              shadow={false}
+                              idPrefix={`mob-rail-${p._id}`}
+                            />
+                          )}
+                        </div>
+                        <span className="text-[10px] font-semibold text-white/95 leading-tight mt-0.5 drop-shadow max-w-[68px]">
+                          {p.name}
+                        </span>
+                      </button>
+                    );
+                  })
+              : COLORWAYS.filter((c) => c.id !== activeColor.id).map((c) => (
               <button
                 key={c.id}
                 onClick={() => {
@@ -318,7 +460,25 @@ export function InteractiveStage() {
 
             {/* Suspended T-shirt Garment */}
             <div className="transition-all duration-700 transform scale-95 sm:scale-105">
-              <HangerGarment color={activeColor.key} size="lg" shadow={true} idPrefix="mob-center" />
+              {hasRealProducts && activeProduct ? (
+                realImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={realImage}
+                    alt={displayName}
+                    className="w-[270px] h-[340px] object-cover rounded-3xl shadow-2xl border border-white/10"
+                  />
+                ) : (
+                  <HangerGarment
+                    color={mapToGarmentKey(activeVariant?.color || "")}
+                    size="lg"
+                    shadow={true}
+                    idPrefix="mob-center"
+                  />
+                )
+              ) : (
+                <HangerGarment color={activeColor.key} size="lg" shadow={true} idPrefix="mob-center" />
+              )}
             </div>
 
             {/* Right Nav Arrow */}
@@ -334,6 +494,40 @@ export function InteractiveStage() {
 
         {/* Mobile Bottom Details Section */}
         <div className="relative z-10 space-y-3.5 pt-2">
+          {hasRealProducts && activeProduct && (
+            <Link
+              href={`/products/${activeProduct.slug}`}
+              className="inline-block text-[11px] font-bold uppercase tracking-wider text-white/70 hover:text-white transition-colors"
+            >
+              {displayName} — View details →
+            </Link>
+          )}
+          {/* Color selector (real products with multiple colors) */}
+          {hasRealProducts && realColors.length > 1 && (
+            <div className="space-y-2">
+              <h2 className="text-xs font-bold text-white tracking-wide">
+                Color: {effectiveColor}
+              </h2>
+              <div className="flex items-center gap-2 flex-wrap">
+                {realColors.map((c) => (
+                  <button
+                    key={c}
+                    onClick={() => {
+                      setSelectedColorName(c);
+                      setSelectedSize("");
+                    }}
+                    className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
+                      c === effectiveColor
+                        ? "bg-white text-neutral-950"
+                        : "bg-black/40 text-white border border-white/20"
+                    }`}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           {/* Select Size Header */}
           <div className="space-y-2">
             <h2 className="text-xs font-bold text-white tracking-wide">
@@ -342,8 +536,8 @@ export function InteractiveStage() {
 
             {/* 4 Circular Size Pills (Xl active white, 2xl, 3xl, 4xl dark) */}
             <div className="flex items-center gap-3">
-              {AVAILABLE_SIZES.map((sz) => {
-                const isSelected = selectedSize === sz;
+              {displaySizes.map((sz) => {
+                const isSelected = displayEffectiveSize === sz;
                 return (
                   <button
                     key={sz}
@@ -363,29 +557,47 @@ export function InteractiveStage() {
 
           {/* Description Paragraph */}
           <p className="text-xs text-white/95 leading-relaxed font-normal">
-            {activeColor.description}
+            {displayDescription}
           </p>
 
           {/* Price */}
           <div className="text-base font-extrabold text-white tracking-tight">
-            {activeColor.currencyFormat}{" "}
-            <span className="text-[11px] font-normal text-white/75">
-              ({formatPrice(activeColor.price)})
-            </span>
+            {hasRealProducts ? (
+              <>
+                {formatPrice(displayPrice)}{" "}
+                {displayCompare && (
+                  <span className="text-[11px] font-normal text-white/60 line-through">
+                    {formatPrice(displayCompare)}
+                  </span>
+                )}
+              </>
+            ) : (
+              <>
+                {activeColor.currencyFormat}{" "}
+                <span className="text-[11px] font-normal text-white/75">
+                  ({formatPrice(activeColor.price)})
+                </span>
+              </>
+            )}
           </div>
+          {hasRealProducts && isRealOutOfStock && (
+            <p className="text-[11px] font-bold text-rose-300">Sold out in this size — try another size.</p>
+          )}
 
           {/* Dual Action CTAs: Buy Now & Add to Cart */}
           <div className="grid grid-cols-2 gap-3 pt-1">
             <button
               onClick={handleBuyNow}
-              className={`py-3 px-4 rounded-full ${activeColor.accentBtnBg} ${activeColor.accentBtnText} font-bold text-xs shadow-lg shadow-black/25 text-center transition-transform active:scale-95 cursor-pointer`}
+              disabled={hasRealProducts && isRealOutOfStock}
+              className={`py-3 px-4 rounded-full ${activeColor.accentBtnBg} ${activeColor.accentBtnText} font-bold text-xs shadow-lg shadow-black/25 text-center transition-transform active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed`}
             >
-              Buy Now
+              {hasRealProducts && isRealOutOfStock ? "Sold Out" : "Buy Now"}
             </button>
 
             <button
               onClick={handleAddToCart}
-              className="py-3 px-4 rounded-full bg-[#f4f4f5] hover:bg-white text-neutral-950 font-bold text-xs shadow-lg shadow-black/25 flex items-center justify-center gap-1.5 transition-transform active:scale-95 cursor-pointer"
+              disabled={hasRealProducts && isRealOutOfStock}
+              className="py-3 px-4 rounded-full bg-[#f4f4f5] hover:bg-white text-neutral-950 font-bold text-xs shadow-lg shadow-black/25 flex items-center justify-center gap-1.5 transition-transform active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <span>Add to Cart</span>
               <ShoppingBag className="w-3.5 h-3.5 text-neutral-900" />
@@ -400,7 +612,7 @@ export function InteractiveStage() {
       <div
         className="hidden md:flex min-h-screen w-full text-white flex-col justify-between relative overflow-hidden transition-all duration-700"
         style={{
-          background: activeColor.desktopBg,
+          background: displayDesktopBg,
         }}
       >
         {/* Ambient Top Shadow */}
@@ -495,8 +707,18 @@ export function InteractiveStage() {
               </h1>
 
               <p className="text-xs lg:text-sm text-neutral-300 max-w-xs leading-relaxed drop-shadow-sm">
-                {activeColor.description}
+                {displayDescription}
               </p>
+
+              {hasRealProducts && activeProduct && (
+                <Link
+                  href={`/products/${activeProduct.slug}`}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-white/60 hover:text-white transition-colors"
+                >
+                  <span>{displayName}</span>
+                  <ArrowRight className="w-3 h-3" />
+                </Link>
+              )}
 
               <div>
                 <button
@@ -536,7 +758,25 @@ export function InteractiveStage() {
             <div className="relative flex flex-col items-center">
               {/* Main Suspended Garment */}
               <div className="transition-all duration-700 hover:scale-103 cursor-pointer" onClick={handleNext}>
-                <HangerGarment color={activeColor.key} size="xl" shadow={true} idPrefix="desk-center" />
+                {hasRealProducts && activeProduct ? (
+                  realImage ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={realImage}
+                      alt={displayName}
+                      className="w-[330px] h-[410px] object-cover rounded-3xl shadow-2xl border border-white/10"
+                    />
+                  ) : (
+                    <HangerGarment
+                      color={mapToGarmentKey(activeVariant?.color || "")}
+                      size="xl"
+                      shadow={true}
+                      idPrefix="desk-center"
+                    />
+                  )
+                ) : (
+                  <HangerGarment color={activeColor.key} size="xl" shadow={true} idPrefix="desk-center" />
+                )}
               </div>
 
               {/* Slogan underneath center stage */}
@@ -564,7 +804,7 @@ export function InteractiveStage() {
                 onClick={handleNext}
                 className="absolute -right-4 bottom-12 w-11 h-11 rounded-full bg-black/60 border border-white/20 hover:border-white text-white flex items-center justify-center shadow-2xl transition-all hover:scale-110 cursor-pointer backdrop-blur-sm"
                 aria-label="Next garment colorway"
-                title={`Next: ${upcomingColor.name}`}
+                title={hasRealProducts && upcomingProduct ? `Next: ${upcomingProduct.name}` : `Next: ${upcomingColor.name}`}
               >
                 <ChevronRight className="w-5 h-5 stroke-[2.5]" />
               </button>
@@ -579,17 +819,52 @@ export function InteractiveStage() {
               {/* Pricing Section */}
               <div className="space-y-1">
                 <div className="text-3xl font-extrabold text-white font-mono tracking-tight drop-shadow-md">
-                  {activeColor.currencyFormat}
+                  {hasRealProducts ? formatPrice(displayPrice) : activeColor.currencyFormat}
                 </div>
-                {activeColor.compareFormat && (
-                  <div className="text-base text-neutral-400 line-through font-mono font-bold">
-                    {activeColor.compareFormat}
-                  </div>
+                {hasRealProducts ? (
+                  displayCompare && (
+                    <div className="text-base text-neutral-400 line-through font-mono font-bold">
+                      {formatPrice(displayCompare)}
+                    </div>
+                  )
+                ) : (
+                  activeColor.compareFormat && (
+                    <div className="text-base text-neutral-400 line-through font-mono font-bold">
+                      {activeColor.compareFormat}
+                    </div>
+                  )
                 )}
                 <p className="text-[11px] font-bold uppercase tracking-wider text-white/80">
-                  {activeColor.name}
+                  {displayName}
                 </p>
               </div>
+
+              {/* Color selector (real products) */}
+              {hasRealProducts && realColors.length > 1 && (
+                <div className="space-y-2.5">
+                  <label className="block text-xs font-semibold text-neutral-300">
+                    Color: {effectiveColor}
+                  </label>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {realColors.map((c) => (
+                      <button
+                        key={c}
+                        onClick={() => {
+                          setSelectedColorName(c);
+                          setSelectedSize("");
+                        }}
+                        className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
+                          c === effectiveColor
+                            ? "bg-white text-neutral-950"
+                            : "bg-black/60 text-white border border-white/20 hover:border-white/50"
+                        }`}
+                      >
+                        {c}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Choose your size */}
               <div className="space-y-2.5">
@@ -599,8 +874,8 @@ export function InteractiveStage() {
 
                 {/* 4 Circular Size Selector Pills */}
                 <div className="flex items-center gap-2.5">
-                  {AVAILABLE_SIZES.map((sz) => {
-                    const isSelected = selectedSize === sz;
+                  {displaySizes.map((sz) => {
+                    const isSelected = displayEffectiveSize === sz;
                     return (
                       <button
                         key={sz}
@@ -622,16 +897,18 @@ export function InteractiveStage() {
               <div className="space-y-2.5 pt-1 max-w-[210px]">
                 <button
                   onClick={handleAddToCart}
-                  className="w-full py-2.5 px-4 rounded-full bg-black/40 hover:bg-black/60 border border-white/20 text-white text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 backdrop-blur-sm"
+                  disabled={hasRealProducts && isRealOutOfStock}
+                  className="w-full py-2.5 px-4 rounded-full bg-black/40 hover:bg-black/60 border border-white/20 text-white text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 backdrop-blur-sm disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <ShoppingBag className="w-3.5 h-3.5" />
-                  <span>Add to Bag</span>
+                  <span>{hasRealProducts && isRealOutOfStock ? "Sold Out" : "Add to Bag"}</span>
                 </button>
                 <button
                   onClick={handleBuyNow}
-                  className={`w-full py-2.5 px-4 rounded-full ${activeColor.accentBtnBg} ${activeColor.accentBtnText} text-xs font-extrabold transition-all cursor-pointer shadow-xl shadow-black/20`}
+                  disabled={hasRealProducts && isRealOutOfStock}
+                  className={`w-full py-2.5 px-4 rounded-full ${activeColor.accentBtnBg} ${activeColor.accentBtnText} text-xs font-extrabold transition-all cursor-pointer shadow-xl shadow-black/20 disabled:opacity-40 disabled:cursor-not-allowed`}
                 >
-                  Buy Now
+                  {hasRealProducts && isRealOutOfStock ? "Sold Out" : "Buy Now"}
                 </button>
               </div>
             </div>
@@ -641,14 +918,32 @@ export function InteractiveStage() {
               onClick={handleNext}
               className="self-end cursor-pointer group flex flex-col items-center transition-transform duration-300 hover:scale-110 active:scale-95 z-30"
               style={{ isolation: "isolate" }}
-              title={`Next: ${upcomingColor.name}`}
+              title={hasRealProducts && upcomingProduct ? `Next: ${upcomingProduct.name}` : `Next: ${upcomingColor.name}`}
             >
-              <HangerGarment
-                color={upcomingColor.key}
-                size="preview"
-                shadow={true}
-                idPrefix="desk-next-preview"
-              />
+              {hasRealProducts && upcomingProduct ? (
+                upcomingImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={upcomingImage}
+                    alt={upcomingProduct.name}
+                    className="w-20 h-[102px] object-cover rounded-xl shadow-2xl border border-white/10"
+                  />
+                ) : (
+                  <HangerGarment
+                    color={mapToGarmentKey(upcomingProduct.variants[0]?.color || "")}
+                    size="preview"
+                    shadow={true}
+                    idPrefix="desk-next-preview"
+                  />
+                )
+              ) : (
+                <HangerGarment
+                  color={upcomingColor.key}
+                  size="preview"
+                  shadow={true}
+                  idPrefix="desk-next-preview"
+                />
+              )}
             </div>
           </div>
         </main>
@@ -742,7 +1037,7 @@ export function InteractiveStage() {
           <div>
             <p className="text-xs font-bold">Added to Shopping Bag!</p>
             <p className="text-[11px] text-neutral-400">
-              {activeColor.name} • Size {selectedSize}
+              {displayName} • Size {hasRealProducts ? displayEffectiveSize : selectedSize || "Xl"}
             </p>
           </div>
         </div>
