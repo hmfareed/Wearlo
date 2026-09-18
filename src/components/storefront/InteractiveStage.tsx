@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/utils";
-import { HangerGarment } from "./HangerGarment";
+import { HangerGarment, type GarmentColor } from "./HangerGarment";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import {
   ChevronLeft,
@@ -20,16 +20,20 @@ import {
   Menu,
   Check,
   X,
+  Sparkles,
 } from "lucide-react";
 
 interface Colorway {
   id: string;
-  key: "pink" | "black" | "milk" | "brown" | "white";
+  key: GarmentColor;
   name: string;
   label: string;
   slug: string;
+  hex: string;
   mobileBg: string;
-  desktopGlow: string;
+  desktopBg: string;
+  accentBtnBg: string;
+  accentBtnText: string;
   price: number;
   compareAtPrice?: number;
   currencyFormat: string;
@@ -37,30 +41,39 @@ interface Colorway {
   description: string;
 }
 
+// 7 Colors matching user request: White, Red, Yellow, Brown, Black, Orange, Green
 const COLORWAYS: Colorway[] = [
   {
-    id: "pink",
-    key: "pink",
-    name: "Raspberry Plain",
-    label: "Raspberry Pink",
-    slug: "raspberry-pink-plain-tshirt",
-    mobileBg: "from-[#e6194b] via-[#d91448] to-[#990a30]",
-    desktopGlow: "rgba(225, 29, 72, 0.15)",
+    id: "red",
+    key: "red",
+    name: "Red Plain T-shirt",
+    label: "Bold Red",
+    slug: "red-plain-tshirt",
+    hex: "#e1144b",
+    mobileBg: "from-[#ff2a6d] via-[#e1144b] to-[#750420]",
+    desktopBg:
+      "radial-gradient(ellipse at 50% 40%, rgba(244, 30, 85, 0.55) 0%, rgba(180, 15, 60, 0.65) 45%, #180309 100%)",
+    accentBtnBg: "bg-[#ff1a53] hover:bg-[#e00f44]",
+    accentBtnText: "text-white",
     price: 150,
     compareAtPrice: 180,
     currencyFormat: "#15,000",
     compareFormat: "#18,000",
     description:
-      "Soft, oversized cotton T-shirt in a bold raspberry pink shade, featuring a relaxed fit and a clean, minimalist design for everyday wear.",
+      "Soft, oversized cotton T-shirt in a bold raspberry red shade, featuring a relaxed fit and a clean, minimalist design for everyday wear.",
   },
   {
     id: "black",
     key: "black",
     name: "Black Plain T-shirt",
-    label: "Black Plain",
+    label: "Noir Black",
     slug: "black-plain-tshirt",
-    mobileBg: "from-[#1c1c20] via-[#141416] to-[#0a0a0c]",
-    desktopGlow: "rgba(38, 38, 42, 0.2)",
+    hex: "#18181c",
+    mobileBg: "from-[#2e2e36] via-[#1c1c22] to-[#0a0a0c]",
+    desktopBg:
+      "radial-gradient(ellipse at 50% 40%, rgba(63, 63, 72, 0.45) 0%, rgba(30, 30, 35, 0.75) 45%, #0d0d10 100%)",
+    accentBtnBg: "bg-white hover:bg-neutral-200",
+    accentBtnText: "text-neutral-950",
     price: 100,
     compareAtPrice: 150,
     currencyFormat: "#10,000",
@@ -69,28 +82,93 @@ const COLORWAYS: Colorway[] = [
       "Heavyweight 280 GSM combed cotton crewneck in deep noir black. Tailored with dropped shoulders and reinforced ribbed collar.",
   },
   {
-    id: "milk",
-    key: "milk",
-    name: "Milk Plain T-shirt",
-    label: "Milk Plain",
-    slug: "milk-plain-tshirt",
-    mobileBg: "from-[#38332c] via-[#2a2620] to-[#181613]",
-    desktopGlow: "rgba(214, 204, 187, 0.15)",
-    price: 120,
-    compareAtPrice: 150,
-    currencyFormat: "#12,000",
-    compareFormat: "#15,000",
+    id: "white",
+    key: "white",
+    name: "White Plain T-shirt",
+    label: "Optic White",
+    slug: "white-plain-tshirt",
+    hex: "#f8fafc",
+    mobileBg: "from-[#475569] via-[#334155] to-[#1e293b]",
+    desktopBg:
+      "radial-gradient(ellipse at 50% 40%, rgba(148, 163, 184, 0.4) 0%, rgba(51, 65, 85, 0.7) 45%, #0f172a 100%)",
+    accentBtnBg: "bg-white hover:bg-neutral-200",
+    accentBtnText: "text-neutral-950",
+    price: 110,
+    compareAtPrice: 140,
+    currencyFormat: "#11,000",
+    compareFormat: "#14,000",
     description:
-      "Crafted from natural unbleached organic cotton. Relaxed streetwear boxy silhouette with an elevated, pristine aesthetic.",
+      "Classic optic white heavyweight cotton tee. Crisp, clean lines engineered for sharp everyday layering or standout minimalist presence.",
+  },
+  {
+    id: "yellow",
+    key: "yellow",
+    name: "Yellow Plain T-shirt",
+    label: "Golden Yellow",
+    slug: "yellow-plain-tshirt",
+    hex: "#eab308",
+    mobileBg: "from-[#f59e0b] via-[#d97706] to-[#451a03]",
+    desktopBg:
+      "radial-gradient(ellipse at 50% 40%, rgba(245, 158, 11, 0.5) 0%, rgba(180, 83, 9, 0.65) 45%, #1e0c03 100%)",
+    accentBtnBg: "bg-[#f59e0b] hover:bg-[#d97706]",
+    accentBtnText: "text-neutral-950",
+    price: 140,
+    compareAtPrice: 170,
+    currencyFormat: "#14,000",
+    compareFormat: "#17,000",
+    description:
+      "Vibrant golden-yellow heavyweight cotton tee. Radiant sun-drenched hue tailored in an effortless streetwear silhouette.",
+  },
+  {
+    id: "orange",
+    key: "orange",
+    name: "Orange Plain T-shirt",
+    label: "Sunset Orange",
+    slug: "orange-plain-tshirt",
+    hex: "#ea580c",
+    mobileBg: "from-[#f97316] via-[#ea580c] to-[#7c2d12]",
+    desktopBg:
+      "radial-gradient(ellipse at 50% 40%, rgba(249, 115, 22, 0.5) 0%, rgba(194, 65, 12, 0.65) 45%, #210802 100%)",
+    accentBtnBg: "bg-[#ea580c] hover:bg-[#c2410c]",
+    accentBtnText: "text-white",
+    price: 150,
+    compareAtPrice: 180,
+    currencyFormat: "#15,000",
+    compareFormat: "#18,000",
+    description:
+      "Warm sunset terracotta oversized tee. Garment-washed for exceptional drape, buttery hand feel, and rich tonal warmth.",
+  },
+  {
+    id: "green",
+    key: "green",
+    name: "Green Plain T-shirt",
+    label: "Pine Green",
+    slug: "green-plain-tshirt",
+    hex: "#16a34a",
+    mobileBg: "from-[#22c55e] via-[#16a34a] to-[#052e16]",
+    desktopBg:
+      "radial-gradient(ellipse at 50% 40%, rgba(34, 197, 94, 0.45) 0%, rgba(21, 128, 61, 0.65) 45%, #03170b 100%)",
+    accentBtnBg: "bg-[#22c55e] hover:bg-[#16a34a]",
+    accentBtnText: "text-neutral-950",
+    price: 140,
+    compareAtPrice: 170,
+    currencyFormat: "#14,000",
+    compareFormat: "#17,000",
+    description:
+      "Deep forest pine heavyweight tee. Organic combed cotton with an earthy botanical tone for sophisticated everyday styling.",
   },
   {
     id: "brown",
     key: "brown",
     name: "Brown Plain T-shirt",
-    label: "Brown Plain",
+    label: "Warm Mocha",
     slug: "brown-plain-tshirt",
-    mobileBg: "from-[#523425] via-[#3d251a] to-[#24150e]",
-    desktopGlow: "rgba(120, 53, 15, 0.18)",
+    hex: "#6e3f28",
+    mobileBg: "from-[#8c5338] via-[#6e3f28] to-[#260d01]",
+    desktopBg:
+      "radial-gradient(ellipse at 50% 40%, rgba(140, 83, 56, 0.5) 0%, rgba(92, 45, 23, 0.7) 45%, #180802 100%)",
+    accentBtnBg: "bg-[#8c5338] hover:bg-[#6e3f28]",
+    accentBtnText: "text-white",
     price: 130,
     compareAtPrice: 160,
     currencyFormat: "#13,000",
@@ -98,26 +176,11 @@ const COLORWAYS: Colorway[] = [
     description:
       "Rich earth-toned heavyweight tee. Garment-dyed for a vintage patina and ultra-soft hand feel that drapes effortlessly.",
   },
-  {
-    id: "white",
-    key: "white",
-    name: "White Plain T-shirt",
-    label: "White Plain",
-    slug: "white-plain-tshirt",
-    mobileBg: "from-[#334155] via-[#1e293b] to-[#0f172a]",
-    desktopGlow: "rgba(255, 255, 255, 0.12)",
-    price: 110,
-    compareAtPrice: 140,
-    currencyFormat: "#11,000",
-    compareFormat: "#14,000",
-    description:
-      "Classic optic white heavyweight cotton tee. Crisp, clean lines engineered for sharp everyday layering or stand-alone presence.",
-  },
 ];
 
 const AVAILABLE_SIZES = ["Xl", "2xl", "3xl", "4xl"];
 
-// Custom SVG Icons matching mockup
+// SVG Icons matching mockup
 function TikTokIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="currentColor">
@@ -164,7 +227,7 @@ export function InteractiveStage() {
       size: selectedSize,
       color: activeColor.label,
       price: activeColor.price,
-      stock: 20,
+      stock: 25,
       image: undefined,
     });
 
@@ -185,15 +248,15 @@ export function InteractiveStage() {
       <div
         className={`md:hidden min-h-screen w-full bg-gradient-to-b ${activeColor.mobileBg} text-white flex flex-col justify-between p-4 pb-6 transition-all duration-700 relative`}
       >
-        {/* Subtle Radial Glow */}
-        <div className="absolute inset-0 bg-radial from-white/10 via-transparent to-black/30 pointer-events-none" />
+        {/* Subtle Ambient Radial Lighting */}
+        <div className="absolute inset-0 bg-radial from-white/12 via-transparent to-black/35 pointer-events-none" />
 
         {/* Mobile Header */}
         <div className="relative z-20 flex items-center justify-between pt-2 px-1">
           {/* Hamburger Menu */}
           <button
             onClick={() => setMobileMenuOpen(true)}
-            className="p-2 text-white hover:opacity-80 transition-opacity cursor-pointer"
+            className="p-2 -ml-1 text-white hover:opacity-80 transition-opacity cursor-pointer"
             aria-label="Open navigation menu"
           >
             <Menu className="w-7 h-7 stroke-[2.5]" />
@@ -204,44 +267,42 @@ export function InteractiveStage() {
             T-shirt
           </h1>
 
-          {/* Cart Icon with badge */}
+          {/* Cart Icon with Counter Badge */}
           <button
             onClick={openCart}
-            className="p-2 relative text-white hover:opacity-80 transition-opacity cursor-pointer"
+            className="p-2 -mr-1 relative text-white hover:opacity-80 transition-opacity cursor-pointer"
             aria-label="View shopping bag"
           >
             <ShoppingBag className="w-6 h-6 stroke-[2.2]" />
             {totalItems > 0 && (
-              <span className="absolute 0 top-1 right-1 w-4 h-4 rounded-full bg-white text-neutral-950 text-[10px] font-black flex items-center justify-center">
+              <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-white text-neutral-950 text-[10px] font-black flex items-center justify-center shadow-md">
                 {totalItems}
               </span>
             )}
           </button>
         </div>
 
-        {/* Mobile Main Stage: Left Rail + Center Hanger Garment */}
+        {/* Mobile Main Stage: Left Rail + Center Suspended Garment */}
         <div className="relative z-10 grid grid-cols-12 items-center py-2 flex-1">
-          {/* Left Vertical Colorway Rail (4 Hanging Shirts with Labels) */}
-          <div className="col-span-4 flex flex-col gap-3.5 z-20 pr-1">
-            {COLORWAYS.filter((c) => c.id !== activeColor.id)
-              .slice(0, 4)
-              .map((c) => (
-                <button
-                  key={c.id}
-                  onClick={() => {
-                    const idx = COLORWAYS.findIndex((item) => item.id === c.id);
-                    if (idx !== -1) setActiveIdx(idx);
-                  }}
-                  className="flex flex-col items-center text-center group cursor-pointer transition-transform active:scale-95"
-                >
-                  <div className="w-14 h-16 flex items-center justify-center drop-shadow-md group-hover:scale-105 transition-transform">
-                    <HangerGarment color={c.key} size="sm" shadow={false} />
-                  </div>
-                  <span className="text-[10px] font-semibold text-white/90 leading-tight mt-0.5 drop-shadow max-w-[68px]">
-                    {c.name}
-                  </span>
-                </button>
-              ))}
+          {/* Left Vertical Colorway Rail (Hanging Miniature Shirts on Wood Hangers) */}
+          <div className="col-span-4 flex flex-col gap-3.5 z-20 pr-1 max-h-[380px] overflow-y-auto no-scrollbar py-1">
+            {COLORWAYS.filter((c) => c.id !== activeColor.id).map((c) => (
+              <button
+                key={c.id}
+                onClick={() => {
+                  const idx = COLORWAYS.findIndex((item) => item.id === c.id);
+                  if (idx !== -1) setActiveIdx(idx);
+                }}
+                className="flex flex-col items-center text-center group cursor-pointer transition-transform active:scale-90"
+              >
+                <div className="w-14 h-16 flex items-center justify-center drop-shadow-md group-hover:scale-105 transition-transform">
+                  <HangerGarment color={c.key} size="sm" shadow={false} />
+                </div>
+                <span className="text-[10px] font-semibold text-white/95 leading-tight mt-0.5 drop-shadow max-w-[68px]">
+                  {c.name}
+                </span>
+              </button>
+            ))}
           </div>
 
           {/* Center Stage: Floating Suspended Garment with Nav Chevrons */}
@@ -249,22 +310,22 @@ export function InteractiveStage() {
             {/* Left Nav Arrow */}
             <button
               onClick={handlePrev}
-              className="absolute left-0 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full border border-white/40 bg-black/20 text-white flex items-center justify-center backdrop-blur-sm hover:bg-black/40 transition-all cursor-pointer"
-              aria-label="Previous garment"
+              className="absolute left-0 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full border border-white/40 bg-black/25 text-white flex items-center justify-center backdrop-blur-sm hover:bg-black/50 transition-all cursor-pointer"
+              aria-label="Previous garment color"
             >
               <ChevronLeft className="w-5 h-5 stroke-[2.5]" />
             </button>
 
             {/* Suspended T-shirt on Wooden Hanger */}
-            <div className="transition-transform duration-500 scale-95 sm:scale-105">
+            <div className="transition-all duration-700 transform scale-95 sm:scale-105">
               <HangerGarment color={activeColor.key} size="lg" shadow={true} />
             </div>
 
             {/* Right Nav Arrow */}
             <button
               onClick={handleNext}
-              className="absolute right-0 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full border border-white/40 bg-black/20 text-white flex items-center justify-center backdrop-blur-sm hover:bg-black/40 transition-all cursor-pointer"
-              aria-label="Next garment"
+              className="absolute right-0 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full border border-white/40 bg-black/25 text-white flex items-center justify-center backdrop-blur-sm hover:bg-black/50 transition-all cursor-pointer"
+              aria-label="Next garment color"
             >
               <ChevronRight className="w-5 h-5 stroke-[2.5]" />
             </button>
@@ -289,8 +350,8 @@ export function InteractiveStage() {
                     onClick={() => setSelectedSize(sz)}
                     className={`w-11 h-11 rounded-full font-extrabold text-xs flex items-center justify-center transition-all cursor-pointer ${
                       isSelected
-                        ? "bg-white text-neutral-950 shadow-lg scale-105"
-                        : "bg-neutral-950 text-white hover:bg-neutral-900 shadow-md"
+                        ? "bg-white text-neutral-950 shadow-xl scale-105"
+                        : "bg-neutral-950/90 text-white hover:bg-neutral-900 shadow-md border border-black/30"
                     }`}
                   >
                     {sz}
@@ -301,14 +362,14 @@ export function InteractiveStage() {
           </div>
 
           {/* Description Paragraph */}
-          <p className="text-xs text-white/90 leading-relaxed font-normal">
+          <p className="text-xs text-white/95 leading-relaxed font-normal">
             {activeColor.description}
           </p>
 
           {/* Price */}
           <div className="text-base font-extrabold text-white tracking-tight">
             {activeColor.currencyFormat}{" "}
-            <span className="text-[11px] font-normal text-white/70">
+            <span className="text-[11px] font-normal text-white/75">
               ({formatPrice(activeColor.price)})
             </span>
           </div>
@@ -317,14 +378,14 @@ export function InteractiveStage() {
           <div className="grid grid-cols-2 gap-3 pt-1">
             <button
               onClick={handleBuyNow}
-              className="py-3 px-4 rounded-full bg-[#ff2d55] hover:bg-[#ff1744] text-white font-bold text-xs shadow-lg shadow-black/20 text-center transition-transform active:scale-95 cursor-pointer"
+              className={`py-3 px-4 rounded-full ${activeColor.accentBtnBg} ${activeColor.accentBtnText} font-bold text-xs shadow-lg shadow-black/25 text-center transition-transform active:scale-95 cursor-pointer`}
             >
               Buy Now
             </button>
 
             <button
               onClick={handleAddToCart}
-              className="py-3 px-4 rounded-full bg-[#f4f4f5] hover:bg-white text-neutral-950 font-bold text-xs shadow-lg shadow-black/20 flex items-center justify-center gap-1.5 transition-transform active:scale-95 cursor-pointer"
+              className="py-3 px-4 rounded-full bg-[#f4f4f5] hover:bg-white text-neutral-950 font-bold text-xs shadow-lg shadow-black/25 flex items-center justify-center gap-1.5 transition-transform active:scale-95 cursor-pointer"
             >
               <span>Add to Cart</span>
               <ShoppingBag className="w-3.5 h-3.5 text-neutral-900" />
@@ -336,14 +397,14 @@ export function InteractiveStage() {
       {/* =========================================================================
           2. DESKTOP STUDIO EXPERIENCE (>= md) — Exactly Matches media_1789700290839.jpg
           ========================================================================= */}
-      <div className="hidden md:flex min-h-screen w-full bg-[#1e1e22] text-white flex-col justify-between relative overflow-hidden">
-        {/* Deep Charcoal Studio Spotlight Gradient */}
-        <div
-          className="absolute inset-0 pointer-events-none transition-all duration-700"
-          style={{
-            background: `radial-gradient(circle at 50% 45%, ${activeColor.desktopGlow} 0%, rgba(30, 30, 34, 0.95) 45%, #141416 100%)`,
-          }}
-        />
+      <div
+        className="hidden md:flex min-h-screen w-full text-white flex-col justify-between relative overflow-hidden transition-all duration-700"
+        style={{
+          background: activeColor.desktopBg,
+        }}
+      >
+        {/* Ambient Top Shadow */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/50 pointer-events-none" />
 
         {/* Top Navbar */}
         <header className="relative z-30 max-w-7xl mx-auto px-8 w-full h-22 flex items-center justify-between">
@@ -351,7 +412,7 @@ export function InteractiveStage() {
           <BrandLogo href="/" size="md" />
 
           {/* Center Capsule Pill Navigation */}
-          <nav className="flex items-center gap-1 p-1 rounded-full bg-neutral-900/80 border border-neutral-800/80 text-xs font-semibold backdrop-blur-md">
+          <nav className="flex items-center gap-1 p-1 rounded-full bg-neutral-900/80 border border-neutral-800/80 text-xs font-semibold backdrop-blur-md shadow-lg">
             <Link
               href="/"
               className="px-5 py-2 rounded-full text-neutral-400 hover:text-white transition-colors"
@@ -400,7 +461,7 @@ export function InteractiveStage() {
               title="Notifications"
             >
               <Bell className="w-5 h-5" />
-              <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">
+              <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center shadow-md">
                 4
               </span>
             </Link>
@@ -412,7 +473,7 @@ export function InteractiveStage() {
             >
               <ShoppingBag className="w-5 h-5" />
               {totalItems > 0 && (
-                <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-amber-500 text-neutral-950 text-[10px] font-bold flex items-center justify-center">
+                <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-white text-neutral-950 text-[10px] font-bold flex items-center justify-center shadow-md">
                   {totalItems}
                 </span>
               )}
@@ -425,17 +486,16 @@ export function InteractiveStage() {
           {/* ========================================================
               LEFT COLUMN: Editorial Headline & Social Links
               ======================================================== */}
-          <div className="col-span-4 flex flex-col justify-between h-[460px] py-4">
+          <div className="col-span-4 flex flex-col justify-between h-[470px] py-4">
             <div className="space-y-6">
-              <h1 className="text-4xl lg:text-5xl font-serif font-bold text-white leading-[1.18] tracking-tight">
+              <h1 className="text-4xl lg:text-5xl font-serif font-bold text-white leading-[1.18] tracking-tight drop-shadow-md">
                 Wear Confidence
                 <br />
                 Define Your Style.
               </h1>
 
-              <p className="text-xs lg:text-sm text-neutral-400 max-w-xs leading-relaxed">
-                Discover premium T-shirts, hoodies, and sweatshirts designed for
-                comfort, quality, and everyday expression.
+              <p className="text-xs lg:text-sm text-neutral-300 max-w-xs leading-relaxed drop-shadow-sm">
+                {activeColor.description}
               </p>
 
               <div>
@@ -450,20 +510,20 @@ export function InteractiveStage() {
             </div>
 
             {/* Social Icons at Bottom Left */}
-            <div className="flex items-center gap-5 text-neutral-400">
-              <a href="https://instagram.com" target="_blank" rel="noreferrer" className="hover:text-white transition-colors">
+            <div className="flex items-center gap-5 text-neutral-300">
+              <a href="https://instagram.com" target="_blank" rel="noreferrer" className="hover:text-white transition-colors" title="Instagram">
                 <Instagram className="w-4 h-4" />
               </a>
-              <a href="https://twitter.com" target="_blank" rel="noreferrer" className="hover:text-white transition-colors">
+              <a href="https://twitter.com" target="_blank" rel="noreferrer" className="hover:text-white transition-colors" title="X (Twitter)">
                 <XTwitterIcon className="w-4 h-4" />
               </a>
-              <a href="https://facebook.com" target="_blank" rel="noreferrer" className="hover:text-white transition-colors">
+              <a href="https://facebook.com" target="_blank" rel="noreferrer" className="hover:text-white transition-colors" title="Facebook">
                 <Facebook className="w-4 h-4" />
               </a>
-              <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="hover:text-white transition-colors">
+              <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="hover:text-white transition-colors" title="LinkedIn">
                 <Linkedin className="w-4 h-4" />
               </a>
-              <a href="https://tiktok.com" target="_blank" rel="noreferrer" className="hover:text-white transition-colors">
+              <a href="https://tiktok.com" target="_blank" rel="noreferrer" className="hover:text-white transition-colors" title="TikTok">
                 <TikTokIcon className="w-4 h-4" />
               </a>
             </div>
@@ -475,12 +535,12 @@ export function InteractiveStage() {
           <div className="col-span-5 flex flex-col items-center justify-center relative">
             <div className="relative flex flex-col items-center">
               {/* Main Suspended Garment on Teak Hanger */}
-              <div className="transition-transform duration-700 hover:scale-102">
+              <div className="transition-all duration-700 hover:scale-103 cursor-pointer" onClick={handleNext}>
                 <HangerGarment color={activeColor.key} size="xl" shadow={true} />
               </div>
 
               {/* Slogan underneath center stage */}
-              <div className="mt-8 text-center space-y-1">
+              <div className="mt-8 text-center space-y-1 drop-shadow-md">
                 <p className="font-serif text-lg text-neutral-200 tracking-wider">
                   Dress Better.
                 </p>
@@ -492,8 +552,9 @@ export function InteractiveStage() {
               {/* Right Navigation Arrow Circle Button */}
               <button
                 onClick={handleNext}
-                className="absolute -right-4 bottom-12 w-11 h-11 rounded-full bg-neutral-900 border border-neutral-700 hover:border-neutral-500 text-white flex items-center justify-center shadow-2xl transition-all hover:scale-110 cursor-pointer"
-                aria-label="Next colorway"
+                className="absolute -right-4 bottom-12 w-11 h-11 rounded-full bg-black/60 border border-white/20 hover:border-white text-white flex items-center justify-center shadow-2xl transition-all hover:scale-110 cursor-pointer backdrop-blur-sm"
+                aria-label="Next garment colorway"
+                title={`Next: ${upcomingColor.name}`}
               >
                 <ChevronRight className="w-5 h-5 stroke-[2.5]" />
               </button>
@@ -501,24 +562,52 @@ export function InteractiveStage() {
           </div>
 
           {/* ========================================================
-              RIGHT COLUMN: Pricing, Circular Sizes & Preview Card
+              RIGHT COLUMN: Pricing, 7-Color Palette & Circular Sizes
               ======================================================== */}
-          <div className="col-span-3 flex flex-col justify-between h-[460px] py-4 pl-4">
-            <div className="space-y-6">
+          <div className="col-span-3 flex flex-col justify-between h-[470px] py-4 pl-4">
+            <div className="space-y-5">
               {/* Pricing Section */}
               <div className="space-y-1">
-                <div className="text-3xl font-extrabold text-white font-mono tracking-tight">
+                <div className="text-3xl font-extrabold text-white font-mono tracking-tight drop-shadow-md">
                   {activeColor.currencyFormat}
                 </div>
                 {activeColor.compareFormat && (
-                  <div className="text-base text-neutral-500 line-through font-mono font-bold">
+                  <div className="text-base text-neutral-400 line-through font-mono font-bold">
                     {activeColor.compareFormat}
                   </div>
                 )}
+                <p className="text-[11px] font-bold uppercase tracking-wider text-white/80">
+                  {activeColor.name}
+                </p>
+              </div>
+
+              {/* 7-Colorway Quick Swatch Palette */}
+              <div className="space-y-2">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-300">
+                  Select Colorway ({COLORWAYS.length})
+                </label>
+                <div className="flex items-center gap-2">
+                  {COLORWAYS.map((c, idx) => {
+                    const isSelected = activeIdx === idx;
+                    return (
+                      <button
+                        key={c.id}
+                        onClick={() => setActiveIdx(idx)}
+                        className={`w-6 h-6 rounded-full transition-all cursor-pointer relative ${
+                          isSelected
+                            ? "ring-2 ring-white ring-offset-2 ring-offset-neutral-950 scale-110"
+                            : "opacity-75 hover:opacity-100 hover:scale-105"
+                        }`}
+                        style={{ backgroundColor: c.hex }}
+                        title={c.name}
+                      />
+                    );
+                  })}
+                </div>
               </div>
 
               {/* Choose your size */}
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 <label className="block text-xs font-semibold text-neutral-300">
                   Choose your size
                 </label>
@@ -534,7 +623,7 @@ export function InteractiveStage() {
                         className={`w-11 h-11 rounded-full font-black text-xs uppercase flex items-center justify-center transition-all cursor-pointer ${
                           isSelected
                             ? "bg-white text-neutral-950 scale-110 shadow-xl"
-                            : "bg-neutral-950 text-white border border-neutral-800 hover:border-neutral-600"
+                            : "bg-black/60 text-white border border-white/20 hover:border-white/50 backdrop-blur-sm"
                         }`}
                       >
                         {sz}
@@ -545,17 +634,17 @@ export function InteractiveStage() {
               </div>
 
               {/* Action Buttons */}
-              <div className="space-y-2.5 pt-2 max-w-[200px]">
+              <div className="space-y-2.5 pt-1 max-w-[210px]">
                 <button
                   onClick={handleAddToCart}
-                  className="w-full py-2.5 px-4 rounded-full bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full py-2.5 px-4 rounded-full bg-black/40 hover:bg-black/60 border border-white/20 text-white text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 backdrop-blur-sm"
                 >
                   <ShoppingBag className="w-3.5 h-3.5" />
                   <span>Add to Bag</span>
                 </button>
                 <button
                   onClick={handleBuyNow}
-                  className="w-full py-2.5 px-4 rounded-full bg-amber-500 hover:bg-amber-400 text-neutral-950 text-xs font-bold transition-all cursor-pointer shadow-lg shadow-amber-500/10"
+                  className={`w-full py-2.5 px-4 rounded-full ${activeColor.accentBtnBg} ${activeColor.accentBtnText} text-xs font-extrabold transition-all cursor-pointer shadow-xl shadow-black/20`}
                 >
                   Buy Now
                 </button>
@@ -566,20 +655,20 @@ export function InteractiveStage() {
             <div
               onClick={handleNext}
               className="self-end cursor-pointer group flex flex-col items-center transition-transform hover:scale-105"
-              title={`Switch to ${upcomingColor.name}`}
+              title={`Next: ${upcomingColor.name}`}
             >
               <div className="w-16 h-20 flex items-center justify-center drop-shadow-xl">
                 <HangerGarment color={upcomingColor.key} size="sm" shadow={true} />
               </div>
-              <span className="text-[10px] text-neutral-400 font-semibold group-hover:text-white transition-colors mt-1">
+              <span className="text-[10px] text-neutral-300 font-semibold group-hover:text-white transition-colors mt-1">
                 {upcomingColor.label}
               </span>
             </div>
           </div>
         </main>
 
-        <footer className="relative z-20 max-w-7xl mx-auto px-8 w-full py-4 text-center text-xs text-neutral-500 border-t border-neutral-900">
-          Wearlo Exclusive Drops • Made for Comfort and Expression
+        <footer className="relative z-20 max-w-7xl mx-auto px-8 w-full py-3 text-center text-xs text-white/50 border-t border-white/10">
+          Wearlo Exclusive Drops • Made for Comfort and Everyday Expression
         </footer>
       </div>
 

@@ -2,8 +2,17 @@
 
 import React from "react";
 
+export type GarmentColor =
+  | "red"
+  | "black"
+  | "white"
+  | "yellow"
+  | "orange"
+  | "green"
+  | "brown";
+
 interface HangerGarmentProps {
-  color: string; // e.g. "pink" | "black" | "white" | "milk" | "brown"
+  color: GarmentColor | string;
   size?: "sm" | "md" | "lg" | "xl";
   className?: string;
   shadow?: boolean;
@@ -15,7 +24,7 @@ export function HangerGarment({
   className = "",
   shadow = true,
 }: HangerGarmentProps) {
-  // Colorway Palette Definitions
+  // 7 Handcrafted Colorway Palettes (Red, Black, White, Yellow, Orange, Green, Brown)
   const colorMap: Record<
     string,
     {
@@ -29,71 +38,93 @@ export function HangerGarment({
       tagColor: string;
     }
   > = {
-    pink: {
-      body: "#e82358",
-      bodyGradientStart: "#f43f6e",
-      bodyGradientEnd: "#be123c",
-      shadowColor: "rgba(190, 18, 60, 0.4)",
-      foldColor: "#9f1239",
-      collarColor: "#e11d48",
-      collarInner: "#881337",
+    red: {
+      body: "#e1144b",
+      bodyGradientStart: "#ff2a6d",
+      bodyGradientEnd: "#a30830",
+      shadowColor: "rgba(163, 8, 48, 0.5)",
+      foldColor: "#750420",
+      collarColor: "#e5194f",
+      collarInner: "#4a0213",
       tagColor: "#ffffff",
     },
     black: {
-      body: "#1c1c1f",
-      bodyGradientStart: "#2a2a2e",
-      bodyGradientEnd: "#121214",
-      shadowColor: "rgba(0, 0, 0, 0.6)",
-      foldColor: "#09090b",
-      collarColor: "#27272a",
-      collarInner: "#0f0f11",
+      body: "#1c1c20",
+      bodyGradientStart: "#2e2e36",
+      bodyGradientEnd: "#101013",
+      shadowColor: "rgba(0, 0, 0, 0.7)",
+      foldColor: "#08080a",
+      collarColor: "#27272d",
+      collarInner: "#0a0a0d",
       tagColor: "#ffffff",
     },
     white: {
       body: "#f8fafc",
       bodyGradientStart: "#ffffff",
       bodyGradientEnd: "#e2e8f0",
-      shadowColor: "rgba(148, 163, 184, 0.3)",
+      shadowColor: "rgba(100, 116, 139, 0.3)",
       foldColor: "#cbd5e1",
       collarColor: "#f1f5f9",
       collarInner: "#94a3b8",
       tagColor: "#1e293b",
     },
-    milk: {
-      body: "#f5f2eb",
-      bodyGradientStart: "#fbf9f5",
-      bodyGradientEnd: "#e8e2d5",
-      shadowColor: "rgba(180, 170, 150, 0.35)",
-      foldColor: "#d3cbba",
-      collarColor: "#eee9dc",
-      collarInner: "#aba08c",
-      tagColor: "#44403c",
+    yellow: {
+      body: "#eab308",
+      bodyGradientStart: "#fed766",
+      bodyGradientEnd: "#ca8a04",
+      shadowColor: "rgba(161, 98, 7, 0.45)",
+      foldColor: "#854d0e",
+      collarColor: "#eab308",
+      collarInner: "#713f12",
+      tagColor: "#0f172a",
+    },
+    orange: {
+      body: "#ea580c",
+      bodyGradientStart: "#fb923c",
+      bodyGradientEnd: "#c2410c",
+      shadowColor: "rgba(194, 65, 12, 0.5)",
+      foldColor: "#9a3412",
+      collarColor: "#ea580c",
+      collarInner: "#7c2d12",
+      tagColor: "#ffffff",
+    },
+    green: {
+      body: "#16a34a",
+      bodyGradientStart: "#4ade80",
+      bodyGradientEnd: "#15803d",
+      shadowColor: "rgba(21, 128, 61, 0.5)",
+      foldColor: "#14532d",
+      collarColor: "#16a34a",
+      collarInner: "#052e16",
+      tagColor: "#ffffff",
     },
     brown: {
-      body: "#5c3d2e",
-      bodyGradientStart: "#6e4a38",
-      bodyGradientEnd: "#452d22",
-      shadowColor: "rgba(69, 45, 34, 0.5)",
-      foldColor: "#331f17",
-      collarColor: "#52372a",
-      collarInner: "#26160f",
+      body: "#6e3f28",
+      bodyGradientStart: "#8c5338",
+      bodyGradientEnd: "#4a2817",
+      shadowColor: "rgba(74, 40, 23, 0.55)",
+      foldColor: "#2d160b",
+      collarColor: "#613621",
+      collarInner: "#1d0c05",
       tagColor: "#ffffff",
     },
   };
 
-  const c = colorMap[color] || colorMap.pink;
+  const c = colorMap[color] || colorMap.red;
 
-  // Sizing definitions
+  // Proportional sizing
   const dimensions = {
-    sm: { width: 70, height: 85 },
-    md: { width: 140, height: 170 },
-    lg: { width: 280, height: 340 },
-    xl: { width: 340, height: 410 },
+    sm: { width: 58, height: 74 },
+    md: { width: 120, height: 152 },
+    lg: { width: 270, height: 340 },
+    xl: { width: 330, height: 410 },
   }[size];
+
+  const uid = `${color}-${size}`;
 
   return (
     <div
-      className={`relative flex flex-col items-center select-none ${className}`}
+      className={`relative flex flex-col items-center select-none transition-all duration-500 ${className}`}
       style={{ width: dimensions.width, height: dimensions.height }}
     >
       <svg
@@ -103,38 +134,38 @@ export function HangerGarment({
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          {/* Chrome Hanger Hook Metallic Gradient */}
-          <linearGradient id={`hookGrad-${color}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#f8fafc" />
-            <stop offset="30%" stopColor="#cbd5e1" />
-            <stop offset="70%" stopColor="#64748b" />
+          {/* Chrome Metal Swivel Hook */}
+          <linearGradient id={`hookGrad-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="25%" stopColor="#e2e8f0" />
+            <stop offset="60%" stopColor="#64748b" />
             <stop offset="100%" stopColor="#334155" />
           </linearGradient>
 
-          {/* Natural Teak / Oak Wooden Hanger Gradient */}
-          <linearGradient id={`woodGrad-${color}`} x1="0%" y1="0%" x2="100%" y2="50%">
+          {/* Natural Teak / Oak Wooden Hanger with Wood Grain Shading */}
+          <linearGradient id={`woodGrad-${uid}`} x1="0%" y1="0%" x2="100%" y2="60%">
             <stop offset="0%" stopColor="#d97706" />
-            <stop offset="40%" stopColor="#f59e0b" />
-            <stop offset="70%" stopColor="#b45309" />
+            <stop offset="35%" stopColor="#f59e0b" />
+            <stop offset="65%" stopColor="#b45309" />
             <stop offset="100%" stopColor="#78350f" />
           </linearGradient>
 
-          {/* Fabric Shading Linear Gradient */}
-          <linearGradient id={`bodyGrad-${color}`} x1="0%" y1="0%" x2="100%" y2="100%">
+          {/* Realistic Fabric Drape Gradient */}
+          <linearGradient id={`bodyGrad-${uid}`} x1="15%" y1="0%" x2="85%" y2="100%">
             <stop offset="0%" stopColor={c.bodyGradientStart} />
-            <stop offset="50%" stopColor={c.body} />
+            <stop offset="45%" stopColor={c.body} />
             <stop offset="100%" stopColor={c.bodyGradientEnd} />
           </linearGradient>
 
-          {/* Torso Depth Ambient Gradient */}
-          <linearGradient id={`torsoGrad-${color}`} x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="rgba(255,255,255,0.08)" />
-            <stop offset="60%" stopColor="transparent" />
-            <stop offset="100%" stopColor="rgba(0,0,0,0.25)" />
+          {/* Ambient Lighting & Torso Depth */}
+          <linearGradient id={`torsoOverlay-${uid}`} x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stopColor="rgba(255, 255, 255, 0.12)" />
+            <stop offset="50%" stopColor="transparent" />
+            <stop offset="100%" stopColor="rgba(0, 0, 0, 0.28)" />
           </linearGradient>
 
           {/* Collar Shadow Gradient */}
-          <radialGradient id={`collarShadow-${color}`} cx="50%" cy="30%" r="60%">
+          <radialGradient id={`collarShadow-${uid}`} cx="50%" cy="30%" r="60%">
             <stop offset="0%" stopColor={c.collarInner} />
             <stop offset="100%" stopColor={c.foldColor} />
           </radialGradient>
@@ -145,46 +176,46 @@ export function HangerGarment({
             ======================================================== */}
         <g id="hanger-hook">
           {/* Swivel Mount Ring */}
-          <ellipse cx="150" cy="50" rx="3.5" ry="2" fill={`url(#hookGrad-${color})`} />
-          {/* Curved Hook Stem & Loop */}
+          <ellipse cx="150" cy="50" rx="4" ry="2.2" fill={`url(#hookGrad-${uid})`} />
+          {/* Curved Chrome Hook Stem & Loop */}
           <path
-            d="M150 49 C150 42 149 32 148 24 C147 14 153 6 163 6 C173 6 179 14 178 24 C177 30 171 35 165 37"
-            stroke={`url(#hookGrad-${color})`}
-            strokeWidth="3.5"
+            d="M150 49 C150 40 149 29 148 21 C147 11 154 4 164 4 C174 4 180 12 179 22 C178 28 172 33 165 35"
+            stroke={`url(#hookGrad-${uid})`}
+            strokeWidth="3.8"
             strokeLinecap="round"
             fill="none"
           />
         </g>
 
         {/* ========================================================
-            2. WOODEN HANGER SHOULDERS
+            2. NATURAL WOODEN HANGER SHOULDERS
             ======================================================== */}
         <g id="hanger-wood">
-          {/* Contoured Wooden Shoulders */}
+          {/* Contoured Teak Wooden Shoulders */}
           <path
             d="M150 48 C135 52 110 59 72 73 C66 75 62 80 64 84 C66 88 71 88 76 86 C115 73 138 67 150 67 C162 67 185 73 224 86 C229 88 234 88 236 84 C238 80 234 75 228 73 C190 59 165 52 150 48 Z"
-            fill={`url(#woodGrad-${color})`}
-            filter="drop-shadow(0 2px 3px rgba(0,0,0,0.3))"
+            fill={`url(#woodGrad-${uid})`}
+            filter="drop-shadow(0 2px 4px rgba(0,0,0,0.35))"
           />
-          {/* Wooden Hook Base Cap */}
+          {/* Teak Wood Hook Mount Cap */}
           <path
-            d="M144 48 C144 45 156 45 156 48 L154 54 C154 56 146 56 146 54 Z"
-            fill={`url(#woodGrad-${color})`}
+            d="M144 48 C144 44 156 44 156 48 L154 54 C154 56 146 56 146 54 Z"
+            fill={`url(#woodGrad-${uid})`}
           />
         </g>
 
         {/* ========================================================
-            3. INTERIOR NECKLINE & WOVEN BRAND TAG
+            3. INTERIOR BACK COLLAR & WOVEN LABEL
             ======================================================== */}
         <g id="inside-collar">
           {/* Interior back neck fabric */}
-          <ellipse cx="150" cy="74" rx="28" ry="12" fill={`url(#collarShadow-${color})`} />
+          <ellipse cx="150" cy="74" rx="28" ry="12" fill={`url(#collarShadow-${uid})`} />
           {/* Minimalist White Size/Brand Tag */}
           <rect
             x="146"
             y="72"
             width="8"
-            height="14"
+            height="13"
             rx="1.5"
             fill={c.tagColor}
             opacity="0.9"
@@ -192,7 +223,7 @@ export function HangerGarment({
         </g>
 
         {/* ========================================================
-            4. T-SHIRT BODY & DRAPED SLEEVES
+            4. T-SHIRT BODY & DROPPED BOX SLEEVES
             ======================================================== */}
         <g id="tshirt-main">
           {/* Complete Silhouette of Boxy Heavyweight Tee */}
@@ -217,8 +248,8 @@ export function HangerGarment({
                C206 79 188 73 178 71
                C176 83 164 91 150 91
                C136 91 124 83 122 71 Z"
-            fill={`url(#bodyGrad-${color})`}
-            stroke="rgba(0,0,0,0.15)"
+            fill={`url(#bodyGrad-${uid})`}
+            stroke="rgba(0,0,0,0.12)"
             strokeWidth="0.8"
           />
 
@@ -244,33 +275,33 @@ export function HangerGarment({
                C206 79 188 73 178 71
                C176 83 164 91 150 91
                C136 91 124 83 122 71 Z"
-            fill={`url(#torsoGrad-${color})`}
+            fill={`url(#torsoOverlay-${uid})`}
           />
 
           {/* ========================================================
               5. REALISTIC FABRIC FOLDS & SHADOWS
               ======================================================== */}
-          {/* Armpit to Torso Left Shadow Fold */}
+          {/* Left Torso Vertical Drape Fold */}
           <path
             d="M76 138 C80 165 84 195 82 230 C80 260 76 295 78 325"
             stroke={c.foldColor}
-            strokeWidth="2"
+            strokeWidth="2.2"
             strokeOpacity="0.35"
             strokeLinecap="round"
             fill="none"
           />
 
-          {/* Armpit to Torso Right Shadow Fold */}
+          {/* Right Torso Vertical Drape Fold */}
           <path
             d="M224 138 C220 165 216 195 218 230 C220 260 224 295 222 325"
             stroke={c.foldColor}
-            strokeWidth="2"
+            strokeWidth="2.2"
             strokeOpacity="0.35"
             strokeLinecap="round"
             fill="none"
           />
 
-          {/* Left Sleeve Drape Crease */}
+          {/* Left Sleeve Crease */}
           <path
             d="M72 89 C64 105 52 125 45 145"
             stroke={c.foldColor}
@@ -280,7 +311,7 @@ export function HangerGarment({
             fill="none"
           />
 
-          {/* Right Sleeve Drape Crease */}
+          {/* Right Sleeve Crease */}
           <path
             d="M228 89 C236 105 248 125 255 145"
             stroke={c.foldColor}
@@ -327,12 +358,12 @@ export function HangerGarment({
         </g>
       </svg>
 
-      {/* Floating Ground Ellipse Shadow (Optional) */}
+      {/* Floating Ground Ellipse Shadow */}
       {shadow && (
         <div
-          className="rounded-[100%] bg-black/40 blur-md pointer-events-none mt-2 transform scale-y-40 transition-all"
+          className="rounded-[100%] bg-black/45 blur-md pointer-events-none mt-2 transform scale-y-40 transition-all duration-500"
           style={{
-            width: dimensions.width * 0.7,
+            width: dimensions.width * 0.72,
             height: dimensions.height * 0.08,
           }}
         />
