@@ -61,7 +61,7 @@ export default async function AdminDashboardLayout({
           processing: processingOrdersCount,
         }}
         unreadNotificationsCount={unreadNotifsCount}
-        recentNotifications={serializedNotifications}
+        recentNotifications={JSON.parse(JSON.stringify(serializedNotifications))}
         logoutAction={handleLogout}
         markAllNotificationsReadAction={handleMarkAllNotificationsRead}
       >

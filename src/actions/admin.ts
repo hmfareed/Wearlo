@@ -325,30 +325,39 @@ export async function getDashboardStatsAction(
       };
     });
 
+    const statsPayload = {
+      totalRevenue,
+      revenueGrowth,
+      totalOrders: totalOrdersCount,
+      ordersGrowth,
+      totalProducts,
+      productsGrowth,
+      totalCustomers,
+      customersGrowth,
+      salesOverview,
+      topSellingProducts: topProductsList,
+      recentOrders: allOrders.slice(0, 6).map((o) => ({
+        ...o,
+        _id: (o._id as any).toString(),
+      })),
+      lowStockVariants: variants.map((v: any) => ({
+        ...v,
+        _id: (v._id as any).toString(),
+        productId: v.productId
+          ? {
+              ...v.productId,
+              _id: (v.productId._id as any)?.toString() || "",
+              category: (v.productId.category as any)?.toString() || "",
+            }
+          : null,
+      })),
+      recentCustomers: enrichedRecentCustomers,
+      activityFeed: formattedActivity,
+    };
+
     return {
       success: true,
-      data: {
-        totalRevenue,
-        revenueGrowth,
-        totalOrders: totalOrdersCount,
-        ordersGrowth,
-        totalProducts,
-        productsGrowth,
-        totalCustomers,
-        customersGrowth,
-        salesOverview,
-        topSellingProducts: topProductsList,
-        recentOrders: allOrders.slice(0, 6).map((o) => ({
-          ...o,
-          _id: (o._id as any).toString(),
-        })),
-        lowStockVariants: variants.map((v) => ({
-          ...v,
-          _id: (v._id as any).toString(),
-        })),
-        recentCustomers: enrichedRecentCustomers,
-        activityFeed: formattedActivity,
-      },
+      data: JSON.parse(JSON.stringify(statsPayload)),
     };
   } catch (err: any) {
     console.error("Dashboard Stats Error:", err);

@@ -30,5 +30,10 @@ export default async function AdminDashboardPage({
     activityFeed: [],
   };
 
-  return <DashboardClient initialStats={stats} initialRange={currentRange} />;
+  return (
+    <DashboardClient
+      initialStats={JSON.parse(JSON.stringify(stats))}
+      initialRange={currentRange}
+    />
+  );
 }
