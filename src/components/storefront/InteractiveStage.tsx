@@ -44,25 +44,6 @@ interface Colorway {
 // 7 Colors matching user request: White, Red, Yellow, Brown, Black, Orange, Green
 const COLORWAYS: Colorway[] = [
   {
-    id: "red",
-    key: "red",
-    name: "Red Plain T-shirt",
-    label: "Bold Red",
-    slug: "red-plain-tshirt",
-    hex: "#e1144b",
-    mobileBg: "from-[#ff2a6d] via-[#e1144b] to-[#750420]",
-    desktopBg:
-      "radial-gradient(ellipse at 50% 40%, rgba(244, 30, 85, 0.55) 0%, rgba(180, 15, 60, 0.65) 45%, #180309 100%)",
-    accentBtnBg: "bg-[#ff1a53] hover:bg-[#e00f44]",
-    accentBtnText: "text-white",
-    price: 150,
-    compareAtPrice: 180,
-    currencyFormat: "#15,000",
-    compareFormat: "#18,000",
-    description:
-      "Soft, oversized cotton T-shirt in a bold raspberry red shade, featuring a relaxed fit and a clean, minimalist design for everyday wear.",
-  },
-  {
     id: "black",
     key: "black",
     name: "Black Plain T-shirt",
@@ -71,7 +52,7 @@ const COLORWAYS: Colorway[] = [
     hex: "#18181c",
     mobileBg: "from-[#2e2e36] via-[#1c1c22] to-[#0a0a0c]",
     desktopBg:
-      "radial-gradient(ellipse at 50% 40%, rgba(63, 63, 72, 0.45) 0%, rgba(30, 30, 35, 0.75) 45%, #0d0d10 100%)",
+      "radial-gradient(ellipse at 50% 45%, #383842 0%, #1c1c22 45%, #0a0a0d 100%)",
     accentBtnBg: "bg-white hover:bg-neutral-200",
     accentBtnText: "text-neutral-950",
     price: 100,
@@ -82,25 +63,6 @@ const COLORWAYS: Colorway[] = [
       "Heavyweight 280 GSM combed cotton crewneck in deep noir black. Tailored with dropped shoulders and reinforced ribbed collar.",
   },
   {
-    id: "white",
-    key: "white",
-    name: "White Plain T-shirt",
-    label: "Optic White",
-    slug: "white-plain-tshirt",
-    hex: "#f8fafc",
-    mobileBg: "from-[#475569] via-[#334155] to-[#1e293b]",
-    desktopBg:
-      "radial-gradient(ellipse at 50% 40%, rgba(148, 163, 184, 0.4) 0%, rgba(51, 65, 85, 0.7) 45%, #0f172a 100%)",
-    accentBtnBg: "bg-white hover:bg-neutral-200",
-    accentBtnText: "text-neutral-950",
-    price: 110,
-    compareAtPrice: 140,
-    currencyFormat: "#11,000",
-    compareFormat: "#14,000",
-    description:
-      "Classic optic white heavyweight cotton tee. Crisp, clean lines engineered for sharp everyday layering or standout minimalist presence.",
-  },
-  {
     id: "yellow",
     key: "yellow",
     name: "Yellow Plain T-shirt",
@@ -109,7 +71,7 @@ const COLORWAYS: Colorway[] = [
     hex: "#eab308",
     mobileBg: "from-[#f59e0b] via-[#d97706] to-[#451a03]",
     desktopBg:
-      "radial-gradient(ellipse at 50% 40%, rgba(245, 158, 11, 0.5) 0%, rgba(180, 83, 9, 0.65) 45%, #1e0c03 100%)",
+      "radial-gradient(ellipse at 50% 45%, #eab308 0%, #a16207 45%, #451a03 100%)",
     accentBtnBg: "bg-[#f59e0b] hover:bg-[#d97706]",
     accentBtnText: "text-neutral-950",
     price: 140,
@@ -120,6 +82,63 @@ const COLORWAYS: Colorway[] = [
       "Vibrant golden-yellow heavyweight cotton tee. Radiant sun-drenched hue tailored in an effortless streetwear silhouette.",
   },
   {
+    id: "white",
+    key: "white",
+    name: "White Plain T-shirt",
+    label: "Optic White",
+    slug: "white-plain-tshirt",
+    hex: "#f8fafc",
+    mobileBg: "from-[#64748b] via-[#475569] to-[#1e293b]",
+    desktopBg:
+      "radial-gradient(ellipse at 50% 45%, #94a3b8 0%, #475569 50%, #1e293b 100%)",
+    accentBtnBg: "bg-white hover:bg-neutral-200",
+    accentBtnText: "text-neutral-950",
+    price: 110,
+    compareAtPrice: 140,
+    currencyFormat: "#11,000",
+    compareFormat: "#14,000",
+    description:
+      "Classic optic white heavyweight cotton tee. Crisp, clean lines engineered for sharp everyday layering or standout minimalist presence.",
+  },
+  {
+    id: "red",
+    key: "red",
+    name: "Red Plain T-shirt",
+    label: "Bold Red",
+    slug: "red-plain-tshirt",
+    hex: "#e1144b",
+    mobileBg: "from-[#ff2a6d] via-[#e1144b] to-[#750420]",
+    desktopBg:
+      "radial-gradient(ellipse at 50% 45%, #ff2a6d 0%, #e1144b 45%, #750420 100%)",
+    accentBtnBg: "bg-[#ff1a53] hover:bg-[#e00f44]",
+    accentBtnText: "text-white",
+    price: 150,
+    compareAtPrice: 180,
+    currencyFormat: "#15,000",
+    compareFormat: "#18,000",
+    description:
+      "Soft, oversized cotton T-shirt in a bold raspberry red shade, featuring a relaxed fit and a clean, minimalist design for everyday wear.",
+  },
+  {
+    id: "brown",
+    key: "brown",
+    name: "Brown Plain T-shirt",
+    label: "Warm Mocha",
+    slug: "brown-plain-tshirt",
+    hex: "#6e3f28",
+    mobileBg: "from-[#8c5338] via-[#6e3f28] to-[#260d01]",
+    desktopBg:
+      "radial-gradient(ellipse at 50% 45%, #8c5338 0%, #5c2d17 45%, #260d01 100%)",
+    accentBtnBg: "bg-[#8c5338] hover:bg-[#6e3f28]",
+    accentBtnText: "text-white",
+    price: 130,
+    compareAtPrice: 160,
+    currencyFormat: "#13,000",
+    compareFormat: "#16,000",
+    description:
+      "Rich earth-toned heavyweight tee. Garment-dyed for a vintage patina and ultra-soft hand feel that drapes effortlessly.",
+  },
+  {
     id: "orange",
     key: "orange",
     name: "Orange Plain T-shirt",
@@ -128,7 +147,7 @@ const COLORWAYS: Colorway[] = [
     hex: "#ea580c",
     mobileBg: "from-[#f97316] via-[#ea580c] to-[#7c2d12]",
     desktopBg:
-      "radial-gradient(ellipse at 50% 40%, rgba(249, 115, 22, 0.5) 0%, rgba(194, 65, 12, 0.65) 45%, #210802 100%)",
+      "radial-gradient(ellipse at 50% 45%, #f97316 0%, #c2410c 45%, #431407 100%)",
     accentBtnBg: "bg-[#ea580c] hover:bg-[#c2410c]",
     accentBtnText: "text-white",
     price: 150,
@@ -147,7 +166,7 @@ const COLORWAYS: Colorway[] = [
     hex: "#16a34a",
     mobileBg: "from-[#22c55e] via-[#16a34a] to-[#052e16]",
     desktopBg:
-      "radial-gradient(ellipse at 50% 40%, rgba(34, 197, 94, 0.45) 0%, rgba(21, 128, 61, 0.65) 45%, #03170b 100%)",
+      "radial-gradient(ellipse at 50% 45%, #22c55e 0%, #15803d 45%, #052e16 100%)",
     accentBtnBg: "bg-[#22c55e] hover:bg-[#16a34a]",
     accentBtnText: "text-neutral-950",
     price: 140,
@@ -156,25 +175,6 @@ const COLORWAYS: Colorway[] = [
     compareFormat: "#17,000",
     description:
       "Deep forest pine heavyweight tee. Organic combed cotton with an earthy botanical tone for sophisticated everyday styling.",
-  },
-  {
-    id: "brown",
-    key: "brown",
-    name: "Brown Plain T-shirt",
-    label: "Warm Mocha",
-    slug: "brown-plain-tshirt",
-    hex: "#6e3f28",
-    mobileBg: "from-[#8c5338] via-[#6e3f28] to-[#260d01]",
-    desktopBg:
-      "radial-gradient(ellipse at 50% 40%, rgba(140, 83, 56, 0.5) 0%, rgba(92, 45, 23, 0.7) 45%, #180802 100%)",
-    accentBtnBg: "bg-[#8c5338] hover:bg-[#6e3f28]",
-    accentBtnText: "text-white",
-    price: 130,
-    compareAtPrice: 160,
-    currencyFormat: "#13,000",
-    compareFormat: "#16,000",
-    description:
-      "Rich earth-toned heavyweight tee. Garment-dyed for a vintage patina and ultra-soft hand feel that drapes effortlessly.",
   },
 ];
 
@@ -296,7 +296,7 @@ export function InteractiveStage() {
                 className="flex flex-col items-center text-center group cursor-pointer transition-transform active:scale-90"
               >
                 <div className="w-14 h-16 flex items-center justify-center drop-shadow-md group-hover:scale-105 transition-transform">
-                  <HangerGarment color={c.key} size="sm" shadow={false} />
+                  <HangerGarment color={c.key} size="sm" shadow={false} idPrefix={`mob-rail-${c.id}`} />
                 </div>
                 <span className="text-[10px] font-semibold text-white/95 leading-tight mt-0.5 drop-shadow max-w-[68px]">
                   {c.name}
@@ -318,7 +318,7 @@ export function InteractiveStage() {
 
             {/* Suspended T-shirt on Wooden Hanger */}
             <div className="transition-all duration-700 transform scale-95 sm:scale-105">
-              <HangerGarment color={activeColor.key} size="lg" shadow={true} />
+              <HangerGarment color={activeColor.key} size="lg" shadow={true} idPrefix="mob-center" />
             </div>
 
             {/* Right Nav Arrow */}
@@ -536,7 +536,7 @@ export function InteractiveStage() {
             <div className="relative flex flex-col items-center">
               {/* Main Suspended Garment on Teak Hanger */}
               <div className="transition-all duration-700 hover:scale-103 cursor-pointer" onClick={handleNext}>
-                <HangerGarment color={activeColor.key} size="xl" shadow={true} />
+                <HangerGarment color={activeColor.key} size="xl" shadow={true} idPrefix="desk-center" />
               </div>
 
               {/* Slogan underneath center stage */}
@@ -562,10 +562,10 @@ export function InteractiveStage() {
           </div>
 
           {/* ========================================================
-              RIGHT COLUMN: Pricing, 7-Color Palette & Circular Sizes
+              RIGHT COLUMN: Pricing, Circular Sizes & Pure Next Garment Preview
               ======================================================== */}
           <div className="col-span-3 flex flex-col justify-between h-[470px] py-4 pl-4">
-            <div className="space-y-5">
+            <div className="space-y-6">
               {/* Pricing Section */}
               <div className="space-y-1">
                 <div className="text-3xl font-extrabold text-white font-mono tracking-tight drop-shadow-md">
@@ -579,31 +579,6 @@ export function InteractiveStage() {
                 <p className="text-[11px] font-bold uppercase tracking-wider text-white/80">
                   {activeColor.name}
                 </p>
-              </div>
-
-              {/* 7-Colorway Quick Swatch Palette */}
-              <div className="space-y-2">
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-300">
-                  Select Colorway ({COLORWAYS.length})
-                </label>
-                <div className="flex items-center gap-2">
-                  {COLORWAYS.map((c, idx) => {
-                    const isSelected = activeIdx === idx;
-                    return (
-                      <button
-                        key={c.id}
-                        onClick={() => setActiveIdx(idx)}
-                        className={`w-6 h-6 rounded-full transition-all cursor-pointer relative ${
-                          isSelected
-                            ? "ring-2 ring-white ring-offset-2 ring-offset-neutral-950 scale-110"
-                            : "opacity-75 hover:opacity-100 hover:scale-105"
-                        }`}
-                        style={{ backgroundColor: c.hex }}
-                        title={c.name}
-                      />
-                    );
-                  })}
-                </div>
               </div>
 
               {/* Choose your size */}
@@ -651,18 +626,19 @@ export function InteractiveStage() {
               </div>
             </div>
 
-            {/* Bottom-Right: Miniature Next Colorway Hanging Garment */}
+            {/* Bottom-Right: Pure Next Colorway Hanging Garment (Completely unaffected by system background color) */}
             <div
               onClick={handleNext}
-              className="self-end cursor-pointer group flex flex-col items-center transition-transform hover:scale-105"
+              className="self-end cursor-pointer group flex flex-col items-center transition-transform duration-300 hover:scale-110 active:scale-95 z-30"
+              style={{ isolation: "isolate" }}
               title={`Next: ${upcomingColor.name}`}
             >
-              <div className="w-16 h-20 flex items-center justify-center drop-shadow-xl">
-                <HangerGarment color={upcomingColor.key} size="sm" shadow={true} />
-              </div>
-              <span className="text-[10px] text-neutral-300 font-semibold group-hover:text-white transition-colors mt-1">
-                {upcomingColor.label}
-              </span>
+              <HangerGarment
+                color={upcomingColor.key}
+                size="preview"
+                shadow={true}
+                idPrefix="desk-next-preview"
+              />
             </div>
           </div>
         </main>

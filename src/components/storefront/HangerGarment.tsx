@@ -13,9 +13,10 @@ export type GarmentColor =
 
 interface HangerGarmentProps {
   color: GarmentColor | string;
-  size?: "sm" | "md" | "lg" | "xl";
+  size?: "sm" | "md" | "lg" | "xl" | "preview";
   className?: string;
   shadow?: boolean;
+  idPrefix?: string;
 }
 
 export function HangerGarment({
@@ -23,6 +24,7 @@ export function HangerGarment({
   size = "lg",
   className = "",
   shadow = true,
+  idPrefix,
 }: HangerGarmentProps) {
   // 7 Handcrafted Colorway Palettes (Red, Black, White, Yellow, Orange, Green, Brown)
   const colorMap: Record<
@@ -115,12 +117,14 @@ export function HangerGarment({
   // Proportional sizing
   const dimensions = {
     sm: { width: 58, height: 74 },
+    preview: { width: 80, height: 102 },
     md: { width: 120, height: 152 },
     lg: { width: 270, height: 340 },
     xl: { width: 330, height: 410 },
-  }[size];
+  }[size] || { width: 80, height: 102 };
 
-  const uid = `${color}-${size}`;
+  const reactId = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const uid = idPrefix ? `${idPrefix}-${color}-${size}` : `${reactId}-${color}-${size}`;
 
   return (
     <div
@@ -176,6 +180,7 @@ export function HangerGarment({
             ======================================================== */}
         <g id="hanger-hook">
           {/* Swivel Mount Ring */}
+          <ellipse cx="150" cy="50" rx="4" ry="2.2" fill="#64748b" />
           <ellipse cx="150" cy="50" rx="4" ry="2.2" fill={`url(#hookGrad-${uid})`} />
           {/* Curved Chrome Hook Stem & Loop */}
           <path
@@ -191,7 +196,11 @@ export function HangerGarment({
             2. NATURAL WOODEN HANGER SHOULDERS
             ======================================================== */}
         <g id="hanger-wood">
-          {/* Contoured Teak Wooden Shoulders */}
+          {/* Contoured Teak Wooden Shoulders with solid opaque base */}
+          <path
+            d="M150 48 C135 52 110 59 72 73 C66 75 62 80 64 84 C66 88 71 88 76 86 C115 73 138 67 150 67 C162 67 185 73 224 86 C229 88 234 88 236 84 C238 80 234 75 228 73 C190 59 165 52 150 48 Z"
+            fill="#b45309"
+          />
           <path
             d="M150 48 C135 52 110 59 72 73 C66 75 62 80 64 84 C66 88 71 88 76 86 C115 73 138 67 150 67 C162 67 185 73 224 86 C229 88 234 88 236 84 C238 80 234 75 228 73 C190 59 165 52 150 48 Z"
             fill={`url(#woodGrad-${uid})`}
@@ -208,7 +217,8 @@ export function HangerGarment({
             3. INTERIOR BACK COLLAR & WOVEN LABEL
             ======================================================== */}
         <g id="inside-collar">
-          {/* Interior back neck fabric */}
+          {/* Interior back neck fabric with solid base */}
+          <ellipse cx="150" cy="74" rx="28" ry="12" fill={c.collarInner} />
           <ellipse cx="150" cy="74" rx="28" ry="12" fill={`url(#collarShadow-${uid})`} />
           {/* Minimalist White Size/Brand Tag */}
           <rect
@@ -226,7 +236,32 @@ export function HangerGarment({
             4. T-SHIRT BODY & DROPPED BOX SLEEVES
             ======================================================== */}
         <g id="tshirt-main">
-          {/* Complete Silhouette of Boxy Heavyweight Tee */}
+          {/* Solid 100% Opaque Base Layer to prevent background bleed */}
+          <path
+            d="M122 71
+               C112 73 94 79 72 89
+               L22 136
+               C18 140 21 148 27 150
+               L58 160
+               C62 161 67 159 69 155
+               L76 138
+               L74 315
+               C74 322 80 327 87 327
+               L213 327
+               C220 327 226 322 226 315
+               L224 138
+               L231 155
+               C233 159 238 161 242 160
+               L273 150
+               C279 148 282 140 278 136
+               L228 89
+               C206 79 188 73 178 71
+               C176 83 164 91 150 91
+               C136 91 124 83 122 71 Z"
+            fill={c.body}
+          />
+
+          {/* Rich Fabric Drape Gradient */}
           <path
             d="M122 71
                C112 73 94 79 72 89
