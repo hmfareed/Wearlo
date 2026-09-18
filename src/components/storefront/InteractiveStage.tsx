@@ -284,7 +284,7 @@ export function InteractiveStage() {
 
         {/* Mobile Main Stage: Left Rail + Center Suspended Garment */}
         <div className="relative z-10 grid grid-cols-12 items-center py-2 flex-1">
-          {/* Left Vertical Colorway Rail (Hanging Miniature Shirts on Wood Hangers) */}
+          {/* Left Vertical Colorway Rail (Miniature Garment Colorways) */}
           <div className="col-span-4 flex flex-col gap-3.5 z-20 pr-1 max-h-[380px] overflow-y-auto no-scrollbar py-1">
             {COLORWAYS.filter((c) => c.id !== activeColor.id).map((c) => (
               <button
@@ -316,7 +316,7 @@ export function InteractiveStage() {
               <ChevronLeft className="w-5 h-5 stroke-[2.5]" />
             </button>
 
-            {/* Suspended T-shirt on Wooden Hanger */}
+            {/* Suspended T-shirt Garment */}
             <div className="transition-all duration-700 transform scale-95 sm:scale-105">
               <HangerGarment color={activeColor.key} size="lg" shadow={true} idPrefix="mob-center" />
             </div>
@@ -408,7 +408,7 @@ export function InteractiveStage() {
 
         {/* Top Navbar */}
         <header className="relative z-30 max-w-7xl mx-auto px-8 w-full h-22 flex items-center justify-between">
-          {/* Brand Logo with Coat Hanger */}
+          {/* Brand Logo */}
           <BrandLogo href="/" size="md" />
 
           {/* Center Capsule Pill Navigation */}
@@ -534,7 +534,7 @@ export function InteractiveStage() {
               ======================================================== */}
           <div className="col-span-5 flex flex-col items-center justify-center relative">
             <div className="relative flex flex-col items-center">
-              {/* Main Suspended Garment on Teak Hanger */}
+              {/* Main Suspended Garment */}
               <div className="transition-all duration-700 hover:scale-103 cursor-pointer" onClick={handleNext}>
                 <HangerGarment color={activeColor.key} size="xl" shadow={true} idPrefix="desk-center" />
               </div>

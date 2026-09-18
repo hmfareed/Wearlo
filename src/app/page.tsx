@@ -39,7 +39,7 @@ export default function HomePage() {
       <div className="min-h-screen bg-neutral-950 text-neutral-100 flex flex-col selection:bg-amber-500/30">
         <CartDrawer />
 
-        {/* Hero: Interactive Hanger Showcase Stage matching mockups */}
+        {/* Hero: Interactive Garment Showcase Stage matching mockups */}
         <InteractiveStage />
 
         {/* Featured Categories */}
