@@ -21,6 +21,7 @@ import {
   CheckCircle2,
   AlertTriangle,
 } from "lucide-react";
+import { ProductImageUpload } from "@/components/ui/ProductImageUpload";
 
 interface VariantRow {
   _id?: string;
@@ -49,9 +50,7 @@ export function ProductEditForm({ product, categories }: ProductEditFormProps) {
     product.category?._id || product.category || ""
   );
   const [brand, setBrand] = useState(product.brand || "Wearlo");
-  const [imagesInput, setImagesInput] = useState(
-    (product.images || []).join("\n")
-  );
+  const [images, setImages] = useState<string[]>(product.images || []);
   const [tagsInput, setTagsInput] = useState(
     (product.tags || []).join(", ")
   );
@@ -120,10 +119,10 @@ export function ProductEditForm({ product, categories }: ProductEditFormProps) {
       return;
     }
 
-    const images = imagesInput
-      .split("\n")
-      .map((s: string) => s.trim())
-      .filter(Boolean);
+    if (images.length === 0) {
+      setError("Please upload at least one image (cover photo) for the product.");
+      return;
+    }
 
     const tags = tagsInput
       .split(",")
@@ -186,11 +185,6 @@ export function ProductEditForm({ product, categories }: ProductEditFormProps) {
       setError(res.error || "Failed to archive product.");
     }
   };
-
-  const previewImages = imagesInput
-    .split("\n")
-    .map((s: string) => s.trim())
-    .filter(Boolean);
 
   return (
     <form onSubmit={handleSave} className="space-y-8 pb-16">
@@ -554,49 +548,14 @@ export function ProductEditForm({ product, categories }: ProductEditFormProps) {
           </div>
 
           {/* Media & Images Card */}
-          <div className="p-6 rounded-2xl bg-neutral-900/70 border border-neutral-800 space-y-4">
-            <h2 className="text-sm font-bold text-white uppercase tracking-wider">
-              Product Images
-            </h2>
-
-            <div>
-              <label className="block text-xs font-medium text-neutral-300 mb-1.5">
-                Image URLs (One per line)
-              </label>
-              <textarea
-                rows={4}
-                value={imagesInput}
-                onChange={(e) => setImagesInput(e.target.value)}
-                placeholder="https://..."
-                className="w-full bg-neutral-950 border border-neutral-800 rounded-xl p-3 text-xs font-mono text-white placeholder-neutral-600 focus:border-amber-500 focus:outline-none resize-y"
-              />
-            </div>
-
-            {previewImages.length > 0 && (
-              <div className="grid grid-cols-3 gap-2 pt-2">
-                {previewImages.map((url: string, i: number) => (
-                  <div
-                    key={i}
-                    className="relative aspect-square rounded-lg border border-neutral-800 overflow-hidden bg-neutral-950"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={url}
-                      alt={`Product image ${i + 1}`}
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        (e.target as HTMLElement).style.display = "none";
-                      }}
-                    />
-                    {i === 0 && (
-                      <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-amber-500 text-[9px] font-bold text-neutral-950">
-                        Primary
-                      </span>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
+          <div className="p-6 rounded-2xl bg-neutral-900/70 border border-neutral-800">
+            <ProductImageUpload
+              images={images}
+              onChange={setImages}
+              folder="products"
+              label="Product Photos & Cover Image"
+              helperText="Upload photos from your device. The first photo (with Cover badge) is the primary cover image across category pages and the store."
+            />
           </div>
 
           {/* Tags & Search Keywords */}

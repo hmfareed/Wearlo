@@ -23,8 +23,8 @@ export default async function EditProductPage({ params }: EditProductPageProps) 
 
   return (
     <ProductEditForm
-      product={productRes.data}
-      categories={categoriesRes.data || []}
+      product={JSON.parse(JSON.stringify(productRes.data))}
+      categories={JSON.parse(JSON.stringify(categoriesRes.data || []))}
     />
   );
 }

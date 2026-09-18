@@ -395,7 +395,7 @@ export async function getCategoriesAction(): Promise<ActionResult<any[]>> {
 
     return {
       success: true,
-      data: categoriesWithCount,
+      data: JSON.parse(JSON.stringify(categoriesWithCount)),
     };
   } catch (err: any) {
     return {
@@ -436,6 +436,8 @@ export async function createCategoryAction(input: {
     });
 
     revalidatePath("/admin/categories");
+    revalidatePath("/");
+    revalidatePath("/shop");
     return {
       success: true,
       message: "Category created successfully.",
@@ -480,7 +482,7 @@ export async function getProductsAction(): Promise<ActionResult<any[]>> {
 
     return {
       success: true,
-      data: productsWithVariants,
+      data: JSON.parse(JSON.stringify(productsWithVariants)),
     };
   } catch (err: any) {
     return {
@@ -495,15 +497,16 @@ export async function getProductsAction(): Promise<ActionResult<any[]>> {
  */
 export async function createProductAction(input: {
   name: string;
-  slug: string;
+  slug?: string;
   description: string;
   categoryId: string;
   brand?: string;
   images: string[];
-  tags: string[];
+  tags?: string[];
   featured?: boolean;
+  status?: "DRAFT" | "ACTIVE" | "ARCHIVED";
   variants: {
-    sku: string;
+    sku?: string;
     size: string;
     color: string;
     price: number;
@@ -515,37 +518,53 @@ export async function createProductAction(input: {
     await requireAdmin();
     await connectDB();
 
-    if (!input.name || !input.slug || !input.categoryId) {
-      return { success: false, error: "Missing required product fields." };
+    if (!input.name || !input.categoryId) {
+      return { success: false, error: "Product name and category are required." };
     }
 
     if (!input.variants || input.variants.length === 0) {
       return { success: false, error: "At least one product variant is required." };
     }
 
-    const existingSlug = await Product.findOne({ slug: input.slug.toLowerCase().trim() });
+    // Auto-generate slug if missing
+    let baseSlug = (
+      input.slug ||
+      input.name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)+/g, "")
+    ).toLowerCase().trim() || "product";
+
+    let finalSlug = baseSlug;
+    const existingSlug = await Product.findOne({ slug: finalSlug });
     if (existingSlug) {
-      return { success: false, error: "A product with this slug already exists." };
+      finalSlug = `${baseSlug}-${Date.now().toString().slice(-4)}`;
     }
 
     const newProduct = await Product.create({
       name: input.name.trim(),
-      slug: input.slug.toLowerCase().trim(),
-      description: input.description,
+      slug: finalSlug,
+      description: input.description.trim(),
       category: input.categoryId,
       brand: input.brand?.trim() || "Wearlo",
-      images: input.images.length > 0 ? input.images : ["https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800"],
-      tags: input.tags,
+      images: input.images.length > 0 ? input.images : [],
+      tags: input.tags || [],
       featured: input.featured || false,
-      status: "ACTIVE",
+      status: input.status || "DRAFT",
     });
 
     // Create Variants
     const createdVariants = [];
-    for (const v of input.variants) {
+    for (let i = 0; i < input.variants.length; i++) {
+      const v = input.variants[i];
+      const autoSku = (
+        v.sku ||
+        `WL-${newProduct.slug.slice(0, 4).toUpperCase()}-${v.size}-${v.color.slice(0, 3).toUpperCase()}-${Date.now().toString().slice(-4)}${i > 0 ? `-${i + 1}` : ""}`
+      ).toUpperCase().trim();
+
       const variantDoc = await Variant.create({
         productId: newProduct._id,
-        sku: v.sku.toUpperCase().trim(),
+        sku: autoSku,
         size: v.size.trim(),
         color: v.color.trim(),
         price: Number(v.price),
@@ -570,6 +589,10 @@ export async function createProductAction(input: {
 
     revalidatePath("/admin/products");
     revalidatePath("/admin/inventory");
+    revalidatePath("/admin/categories");
+    revalidatePath("/");
+    revalidatePath("/shop");
+    revalidatePath("/category", "layout");
 
     return {
       success: true,
@@ -800,23 +823,25 @@ export async function getProductByIdAction(productId: string): Promise<ActionRes
 
     const variants = await Variant.find({ productId: product._id }).lean();
 
+    const sanitized = {
+      ...product,
+      _id: (product._id as any).toString(),
+      category: product.category
+        ? {
+            ...product.category,
+            _id: ((product.category as any)._id || product.category).toString(),
+          }
+        : null,
+      variants: variants.map((v) => ({
+        ...v,
+        _id: (v._id as any).toString(),
+        productId: (v.productId as any).toString(),
+      })),
+    };
+
     return {
       success: true,
-      data: {
-        ...product,
-        _id: (product._id as any).toString(),
-        category: product.category
-          ? {
-              ...product.category,
-              _id: ((product.category as any)._id || product.category).toString(),
-            }
-          : null,
-        variants: variants.map((v) => ({
-          ...v,
-          _id: (v._id as any).toString(),
-          productId: (v.productId as any).toString(),
-        })),
-      },
+      data: JSON.parse(JSON.stringify(sanitized)),
     };
   } catch (err: any) {
     return { success: false, error: err.message || "Failed to load product." };
@@ -964,8 +989,11 @@ export async function updateProductAction(
     revalidatePath("/admin/products");
     revalidatePath(`/admin/products/${productId}/edit`);
     revalidatePath("/admin/inventory");
+    revalidatePath("/admin/categories");
     revalidatePath("/admin");
+    revalidatePath("/");
     revalidatePath("/shop");
+    revalidatePath("/category", "layout");
     revalidatePath(`/products/${product.slug}`);
 
     return {

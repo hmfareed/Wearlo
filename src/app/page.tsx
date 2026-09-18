@@ -7,6 +7,65 @@ import { BrandLogo } from "@/components/ui/BrandLogo";
 import { ShieldCheck, Truck, Sparkles, ArrowRight, Shirt, Image as ImageIcon } from "lucide-react";
 import { connectDB } from "@/lib/db";
 import { Category } from "@/models/Category";
+import { Product } from "@/models/Product";
+
+interface CategoryReferenceItem {
+  name: string;
+  slug: string;
+  productCount: string;
+  image: string;
+}
+
+const CATEGORIES_REFERENCE: CategoryReferenceItem[] = [
+  {
+    name: "T-Shirts",
+    slug: "t-shirts",
+    productCount: "124 products",
+    image: "/images/categories/t-shirts.jpg",
+  },
+  {
+    name: "Shirts",
+    slug: "shirts",
+    productCount: "86 products",
+    image: "/images/categories/shirts.jpg",
+  },
+  {
+    name: "Hoodies & Sweatshirts",
+    slug: "hoodies",
+    productCount: "68 products",
+    image: "/images/categories/hoodies-and-sweatshirts.jpg",
+  },
+  {
+    name: "Trousers",
+    slug: "trousers",
+    productCount: "72 products",
+    image: "/images/categories/trousers.jpg",
+  },
+  {
+    name: "Jeans",
+    slug: "jeans",
+    productCount: "56 products",
+    image: "/images/categories/jeans.jpg",
+  },
+  {
+    name: "Joggers",
+    slug: "joggers",
+    productCount: "48 products",
+    image: "/images/categories/joggers.jpg",
+  },
+  {
+    name: "Shorts",
+    slug: "shorts",
+    productCount: "38 products",
+    image: "/images/categories/shorts.jpg",
+  },
+  {
+    name: "Jackets & Outerwear",
+    slug: "jackets",
+    productCount: "42 products",
+    image: "/images/categories/jackets-and-outerwear.jpg",
+  },
+];
 
 export const dynamic = "force-dynamic";
 
@@ -16,14 +75,43 @@ export default async function HomePage() {
     .sort({ createdAt: 1 })
     .lean();
 
-  // Serialize to plain objects (strip mongoose internals)
-  const categories = rawCategories.map((cat: any) => ({
-    _id: String(cat._id),
-    name: cat.name as string,
-    slug: cat.slug as string,
-    description: (cat.description ?? "") as string,
-    image: (cat.image ?? "") as string,
-  }));
+  // Map dynamic DB categories with actual active product counts
+  const displayCategories =
+    rawCategories.length > 0
+      ? await Promise.all(
+          rawCategories.map(async (cat: any) => {
+            const count = await Product.countDocuments({
+              category: cat._id,
+              status: "ACTIVE",
+            });
+
+            const ref = CATEGORIES_REFERENCE.find(
+              (r) =>
+                r.slug === cat.slug ||
+                r.name.toLowerCase() === cat.name.toLowerCase()
+            );
+
+            const imgSrc =
+              cat.image && cat.image.includes("/images/categories/")
+                ? cat.image.replace("/images/categories/", "/images/categories/zero/").replace("/zero/zero/", "/zero/")
+                : cat.image || (ref ? ref.image : `/images/categories/zero/${cat.slug}.jpg`);
+
+            return {
+              _id: String(cat._id),
+              name: cat.name as string,
+              slug: cat.slug as string,
+              productCount: `${count} ${count === 1 ? "product" : "products"}`,
+              image: imgSrc,
+            };
+          })
+        )
+      : CATEGORIES_REFERENCE.map((ref) => ({
+          _id: ref.slug,
+          name: ref.name,
+          slug: ref.slug,
+          productCount: "0 products",
+          image: ref.image,
+        }));
 
   return (
     <CartProvider>
@@ -33,69 +121,67 @@ export default async function HomePage() {
         {/* Hero: Interactive Garment Showcase Stage matching mockups */}
         <InteractiveStage />
 
-        {/* Live Categories from DB */}
-        <section className="py-16 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 w-full">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-amber-500 mb-1">
-                Curated Collections
-              </p>
-              <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white">
-                Shop By Category
-              </h2>
-            </div>
-            <Link
-              href="/shop"
-              className="text-xs font-semibold text-neutral-400 hover:text-white flex items-center gap-1 transition-colors"
-            >
-              <span>Explore full catalog</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
+        {/* Shop By Category Section */}
+        <section className="py-14 md:py-20 w-full bg-neutral-950">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6">
+            {/* Section Header */}
+            <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
+                  CATEGORIES
+                </p>
+                <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-white">
+                  Shop By Category
+                </h2>
+                <p className="text-xs md:text-sm text-neutral-400 mt-2 max-w-2xl leading-relaxed">
+                  Organize your store with well-structured categories, Each category includes images, descriptions, SEO settings and product organization.
+                </p>
+              </div>
 
-          {categories.length === 0 ? (
-            <div className="py-20 text-center space-y-3 rounded-2xl border border-neutral-800 bg-neutral-900/40">
-              <Shirt className="w-12 h-12 text-neutral-700 mx-auto" />
-              <h3 className="text-base font-bold text-white">No collections yet</h3>
-              <p className="text-xs text-neutral-400">
-                Check back soon — new drops are on the way.
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-              {categories.map((cat) => (
+              <div className="flex items-center gap-3 shrink-0">
                 <Link
-                  key={cat._id}
-                  href={`/category/${cat.slug}`}
-                  className="group relative h-64 md:h-80 rounded-2xl overflow-hidden border border-neutral-800 flex flex-col justify-end p-5 transition-transform hover:-translate-y-1 shadow-lg"
+                  href="/shop"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white hover:bg-neutral-200 text-neutral-950 font-semibold text-xs transition-all shadow-sm"
                 >
-                  {cat.image ? (
-                    // eslint-disable-next-line @next/next/no-img-element
+                  <span>Explore Full Catalog</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
+
+            {/* Grid: Categories */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+              {displayCategories.map((cat) => (
+                <Link
+                  key={cat._id || cat.slug}
+                  href={`/category/${cat.slug}`}
+                  className="group relative block rounded-2xl overflow-hidden border border-neutral-800/80 bg-neutral-900 transition-all duration-300 hover:border-neutral-700 hover:scale-[1.02] hover:shadow-2xl hover:shadow-black/70 focus:outline-none focus:ring-2 focus:ring-white/20"
+                >
+                  <div className="aspect-[384/308] w-full relative overflow-hidden bg-neutral-950">
                     <img
                       src={cat.image}
-                      alt={cat.name}
-                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 brightness-75 group-hover:brightness-90"
+                      alt={`${cat.name} - ${cat.productCount}`}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      loading="lazy"
                     />
-                  ) : (
-                    <div className="absolute inset-0 flex items-center justify-center bg-neutral-900">
-                      <ImageIcon className="w-10 h-10 text-neutral-700" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/85 via-neutral-950/20 to-transparent flex flex-col justify-end p-3.5 pointer-events-none">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-white drop-shadow-sm group-hover:text-amber-400 transition-colors truncate">
+                          {cat.name}
+                        </span>
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/70 text-neutral-300 border border-neutral-700/80 shrink-0">
+                          {cat.productCount}
+                        </span>
+                      </div>
                     </div>
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
-                  <div className="relative z-10">
-                    <h3 className="text-base md:text-lg font-bold text-white mt-0.5">
-                      {cat.name}
-                    </h3>
-                    {cat.description && (
-                      <p className="text-[10px] text-white/70 mt-1 line-clamp-1">
-                        {cat.description}
-                      </p>
-                    )}
                   </div>
+                  <span className="sr-only">
+                    {cat.name} - {cat.productCount}
+                  </span>
                 </Link>
               ))}
             </div>
-          )}
+          </div>
         </section>
 
         {/* Value Propositions */}

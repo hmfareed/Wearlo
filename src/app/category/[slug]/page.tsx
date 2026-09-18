@@ -21,7 +21,10 @@ export default async function CategoryPage({
   await connectDB();
   const { slug } = await params;
 
-  const category = await Category.findOne({ slug, isActive: true }).lean();
+  let category = await Category.findOne({ slug, isActive: true }).lean();
+  if (!category && (slug === "sweatshirts" || slug === "hoodies-and-sweatshirts")) {
+    category = await Category.findOne({ slug: "hoodies", isActive: true }).lean();
+  }
   if (!category) {
     notFound();
   }

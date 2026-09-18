@@ -10,8 +10,8 @@ export default async function AdminProductsPage() {
     getCategoriesAction(),
   ]);
 
-  const products = productsRes.data || [];
-  const categories = categoriesRes.data || [];
+  const products = JSON.parse(JSON.stringify(productsRes.data || []));
+  const categories = JSON.parse(JSON.stringify(categoriesRes.data || []));
 
   return (
     <ProductCatalogClient

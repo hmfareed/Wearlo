@@ -68,37 +68,49 @@ async function seed() {
       name: "T-Shirts",
       slug: "t-shirts",
       description: "Heavyweight, oversized, and classic cut graphic & minimal tees.",
-      image: "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800&auto=format&fit=crop&q=80",
+      image: "/images/categories/zero/t-shirts.jpg",
+    },
+    {
+      name: "Shirts",
+      slug: "shirts",
+      description: "Smart-casual collared shirts, button-downs, and overshirts.",
+      image: "/images/categories/zero/shirts.jpg",
     },
     {
       name: "Hoodies & Sweatshirts",
       slug: "hoodies",
       description: "Cozy fleece hoodies and sweatshirts engineered for style and comfort.",
-      image: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=800&auto=format&fit=crop&q=80",
+      image: "/images/categories/zero/hoodies-and-sweatshirts.jpg",
     },
     {
-      name: "Joggers & Sweatpants",
-      slug: "joggers",
-      description: "Tapered and relaxed-fit joggers for everyday lounging or city strolls.",
-      image: "https://images.unsplash.com/photo-1552902865-b72c031ac5ea?w=800&auto=format&fit=crop&q=80",
-    },
-    {
-      name: "Trousers & Chinos",
+      name: "Trousers",
       slug: "trousers",
       description: "Tailored trousers, relaxed chinos, and pleated streetwear cuts.",
-      image: "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=800&auto=format&fit=crop&q=80",
+      image: "/images/categories/zero/trousers.jpg",
+    },
+    {
+      name: "Jeans",
+      slug: "jeans",
+      description: "Premium washed, relaxed-fit, and straight leg selvedge denim jeans.",
+      image: "/images/categories/zero/jeans.jpg",
+    },
+    {
+      name: "Joggers",
+      slug: "joggers",
+      description: "Tapered and relaxed-fit joggers for everyday lounging or city strolls.",
+      image: "/images/categories/zero/joggers.jpg",
     },
     {
       name: "Shorts",
       slug: "shorts",
       description: "Everyday sweat shorts, cargo shorts, and lightweight linen shorts.",
-      image: "https://images.unsplash.com/photo-1591195853828-11db59a44f6b?w=800&auto=format&fit=crop&q=80",
+      image: "/images/categories/zero/shorts.jpg",
     },
     {
       name: "Jackets & Outerwear",
       slug: "jackets",
       description: "Bomber jackets, chore coats, and lightweight windbreakers.",
-      image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=800&auto=format&fit=crop&q=80",
+      image: "/images/categories/zero/jackets-and-outerwear.jpg",
     },
   ];
 
@@ -133,128 +145,11 @@ async function seed() {
     variants: SeedVariant[];
   }
 
-  // 4. Seed Initial Products & Variants
-  const sampleProducts: SeedProduct[] = [
-    {
-      name: "Heavyweight Boxy T-Shirt",
-      slug: "heavyweight-boxy-t-shirt",
-      description: "Crafted from 280 GSM combed organic cotton. Features a relaxed boxy cut, ribbed crewneck collar, and dropped shoulders for a modern silhouette.",
-      categorySlug: "t-shirts",
-      images: [
-        "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800&auto=format&fit=crop&q=80",
-        "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=800&auto=format&fit=crop&q=80",
-      ],
-      tags: ["oversized", "cotton", "essential", "summer"],
-      featured: true,
-      variants: [
-        { sku: "HBT-BLK-S", color: "Vintage Black", size: "S", price: 150, compareAtPrice: 180, stock: 15 },
-        { sku: "HBT-BLK-M", color: "Vintage Black", size: "M", price: 150, compareAtPrice: 180, stock: 25 },
-        { sku: "HBT-BLK-L", color: "Vintage Black", size: "L", price: 150, compareAtPrice: 180, stock: 20 },
-        { sku: "HBT-BLK-XL", color: "Vintage Black", size: "XL", price: 150, compareAtPrice: 180, stock: 10 },
-        { sku: "HBT-WHT-S", color: "Off-White", size: "S", price: 150, compareAtPrice: 180, stock: 12 },
-        { sku: "HBT-WHT-M", color: "Off-White", size: "M", price: 150, compareAtPrice: 180, stock: 18 },
-        { sku: "HBT-WHT-L", color: "Off-White", size: "L", price: 150, compareAtPrice: 180, stock: 14 },
-      ],
-    },
-    {
-      name: "Wearlo Essential Fleece Hoodie",
-      slug: "wearlo-essential-fleece-hoodie",
-      description: "Our signature 420 GSM french terry hoodie. Double-lined hood, kangaroo pocket, ribbed cuffs and hem. Built to hold its shape wash after wash.",
-      categorySlug: "hoodies",
-      images: [
-        "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=800&auto=format&fit=crop&q=80",
-        "https://images.unsplash.com/photo-1578587018452-892bacefd3f2?w=800&auto=format&fit=crop&q=80",
-      ],
-      tags: ["hoodie", "fleece", "bestseller", "cozy"],
-      featured: true,
-      variants: [
-        { sku: "EFH-CHR-M", color: "Charcoal Grey", size: "M", price: 320, compareAtPrice: 360, stock: 15 },
-        { sku: "EFH-CHR-L", color: "Charcoal Grey", size: "L", price: 320, compareAtPrice: 360, stock: 12 },
-        { sku: "EFH-CHR-XL", color: "Charcoal Grey", size: "XL", price: 320, compareAtPrice: 360, stock: 8 },
-        { sku: "EFH-OLV-M", color: "Olive Green", size: "M", price: 320, compareAtPrice: 360, stock: 10 },
-        { sku: "EFH-OLV-L", color: "Olive Green", size: "L", price: 320, compareAtPrice: 360, stock: 10 },
-      ],
-    },
-    {
-      name: "Tapered Streetwear Joggers",
-      slug: "tapered-streetwear-joggers",
-      description: "Designed for all-day versatility. Features an elasticated drawstring waistband, deep zipper pockets, and subtle ankle cuffs.",
-      categorySlug: "joggers",
-      images: [
-        "https://images.unsplash.com/photo-1552902865-b72c031ac5ea?w=800&auto=format&fit=crop&q=80",
-      ],
-      tags: ["joggers", "pants", "casual"],
-      featured: false,
-      variants: [
-        { sku: "TSJ-BLK-S", color: "Jet Black", size: "S", price: 220, stock: 10 },
-        { sku: "TSJ-BLK-M", color: "Jet Black", size: "M", price: 220, stock: 15 },
-        { sku: "TSJ-BLK-L", color: "Jet Black", size: "L", price: 220, stock: 15 },
-        { sku: "TSJ-BLK-XL", color: "Jet Black", size: "XL", price: 220, stock: 6 },
-      ],
-    },
-    {
-      name: "Relaxed Pleated Chino Trousers",
-      slug: "relaxed-pleated-chino-trousers",
-      description: "Elevated casual pants crafted from durable cotton twill. Double front pleats with a relaxed straight leg for a timeless aesthetic.",
-      categorySlug: "trousers",
-      images: [
-        "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=800&auto=format&fit=crop&q=80",
-      ],
-      tags: ["trousers", "pleats", "smart-casual"],
-      featured: true,
-      variants: [
-        { sku: "RPC-KHK-30", color: "Khaki Tan", size: "30", price: 260, stock: 8 },
-        { sku: "RPC-KHK-32", color: "Khaki Tan", size: "32", price: 260, stock: 14 },
-        { sku: "RPC-KHK-34", color: "Khaki Tan", size: "34", price: 260, stock: 12 },
-        { sku: "RPC-KHK-36", color: "Khaki Tan", size: "36", price: 260, stock: 5 },
-      ],
-    },
-  ];
-
-  for (const item of sampleProducts) {
-    const categoryDoc = categoryMap[item.categorySlug];
-    if (!categoryDoc) continue;
-
-    const productDoc = await Product.findOneAndUpdate(
-      { slug: item.slug },
-      {
-        $set: {
-          name: item.name,
-          slug: item.slug,
-          description: item.description,
-          category: categoryDoc._id,
-          brand: "Wearlo",
-          images: item.images,
-          tags: item.tags,
-          featured: item.featured,
-          status: "ACTIVE",
-          salesCount: Math.floor(Math.random() * 50) + 10,
-        },
-      },
-      { upsert: true, new: true }
-    );
-
-    for (const v of item.variants) {
-      await Variant.findOneAndUpdate(
-        { sku: v.sku },
-        {
-          $set: {
-            productId: productDoc._id,
-            sku: v.sku,
-            size: v.size,
-            color: v.color,
-            price: v.price,
-            compareAtPrice: v.compareAtPrice,
-            stock: v.stock,
-            status: "ACTIVE",
-          },
-        },
-        { upsert: true, new: true }
-      );
-    }
-  }
-
-  console.log(`✅ Sample products and variant matrices seeded successfully.`);
+  // 4. Products seeded to zero (no mock or generated numbers)
+  // Ensures all categories start with 0 products
+  await Product.deleteMany({});
+  await Variant.deleteMany({});
+  console.log(`✅ All categories seeded with 0 products (mock products reset to zero).`);
   console.log("✨ Seeding completed!");
   process.exit(0);
 }
