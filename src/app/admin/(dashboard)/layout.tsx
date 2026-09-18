@@ -12,6 +12,9 @@ import {
   ExternalLink,
   LogOut,
   ShieldAlert,
+  Ticket,
+  Star,
+  MapPin,
 } from "lucide-react";
 import { logoutAction } from "@/actions/auth";
 import { redirect } from "next/navigation";
@@ -99,6 +102,34 @@ export default async function AdminDashboardLayout({
             >
               <Users className="w-4 h-4 text-neutral-400" />
               <span>Customer Base</span>
+            </Link>
+
+            <div className="pt-4 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+              Marketing & Settings
+            </div>
+
+            <Link
+              href="/admin/coupons"
+              className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-neutral-850 text-neutral-300 hover:text-white transition-all"
+            >
+              <Ticket className="w-4 h-4 text-neutral-400" />
+              <span>Coupons & Discounts</span>
+            </Link>
+
+            <Link
+              href="/admin/reviews"
+              className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-neutral-850 text-neutral-300 hover:text-white transition-all"
+            >
+              <Star className="w-4 h-4 text-neutral-400" />
+              <span>Reviews Moderation</span>
+            </Link>
+
+            <Link
+              href="/admin/settings/zones"
+              className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-neutral-850 text-neutral-300 hover:text-white transition-all"
+            >
+              <MapPin className="w-4 h-4 text-neutral-400" />
+              <span>Delivery Zones</span>
             </Link>
           </nav>
         </div>

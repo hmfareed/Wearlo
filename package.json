@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "seed": "tsx src/scripts/seed.ts",
-    "test:auth": "tsx src/scripts/test-auth.ts"
+    "test:auth": "tsx src/scripts/test-auth.ts",
+    "test:flow": "tsx src/scripts/test-order-flow.ts"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

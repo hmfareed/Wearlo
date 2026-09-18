@@ -500,3 +500,76 @@ export async function deleteAddressAction(
     };
   }
 }
+
+/**
+ * Update Customer Profile (Name & Phone)
+ */
+export async function updateCustomerProfileAction(input: {
+  name: string;
+  phone?: string;
+}): Promise<ActionResult> {
+  try {
+    const session = await getSession();
+    if (!session) {
+      return { success: false, error: "Authentication required." };
+    }
+
+    if (!input.name || input.name.trim().length < 2) {
+      return { success: false, error: "Full name must be at least 2 characters." };
+    }
+
+    await connectDB();
+    await User.findByIdAndUpdate(session.userId, {
+      name: input.name.trim(),
+      phone: input.phone ? input.phone.trim() : undefined,
+    });
+
+    return {
+      success: true,
+      message: "Profile updated successfully.",
+    };
+  } catch (err: any) {
+    return { success: false, error: err.message || "Failed to update profile." };
+  }
+}
+
+/**
+ * Change Customer Password
+ */
+export async function changeCustomerPasswordAction(input: {
+  currentPassword: string;
+  newPassword: string;
+}): Promise<ActionResult> {
+  try {
+    const session = await getSession();
+    if (!session) {
+      return { success: false, error: "Authentication required." };
+    }
+
+    if (!input.newPassword || input.newPassword.length < 8) {
+      return { success: false, error: "New password must be at least 8 characters long." };
+    }
+
+    await connectDB();
+    const user = await User.findById(session.userId);
+    if (!user) {
+      return { success: false, error: "User not found." };
+    }
+
+    const isMatch = await verifyPassword(input.currentPassword, user.passwordHash);
+    if (!isMatch) {
+      return { success: false, error: "Current password is incorrect." };
+    }
+
+    user.passwordHash = await hashPassword(input.newPassword);
+    await user.save();
+
+    return {
+      success: true,
+      message: "Password updated successfully.",
+    };
+  } catch (err: any) {
+    return { success: false, error: err.message || "Failed to update password." };
+  }
+}
+

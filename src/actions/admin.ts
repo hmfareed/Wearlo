@@ -8,6 +8,7 @@ import { Variant } from "@/models/Variant";
 import { Order } from "@/models/Order";
 import { User } from "@/models/User";
 import { InventoryTransaction } from "@/models/InventoryTransaction";
+import { Notification } from "@/models/Notification";
 import { revalidatePath } from "next/cache";
 
 export interface ActionResult<T = unknown> {
@@ -377,3 +378,118 @@ export async function updateVariantStockAction(
     };
   }
 }
+
+/**
+ * Admin: Get Orders list with optional status filter
+ */
+export async function getOrdersAction(status?: string): Promise<ActionResult<any[]>> {
+  try {
+    await requireAdmin();
+    await connectDB();
+
+    const query: any = {};
+    if (status && status !== "ALL") {
+      query.orderStatus = status;
+    }
+
+    const orders = await Order.find(query).sort({ createdAt: -1 }).lean();
+    return {
+      success: true,
+      data: orders.map((o) => ({ ...o, _id: (o._id as any).toString() })),
+    };
+  } catch (err: any) {
+    return { success: false, error: err.message || "Failed to fetch orders." };
+  }
+}
+
+/**
+ * Admin: Get single Order details
+ */
+export async function getOrderDetailsAction(orderId: string): Promise<ActionResult<any>> {
+  try {
+    await requireAdmin();
+    await connectDB();
+
+    const order = await Order.findById(orderId).lean();
+    if (!order) return { success: false, error: "Order not found." };
+
+    return {
+      success: true,
+      data: { ...order, _id: (order._id as any).toString() },
+    };
+  } catch (err: any) {
+    return { success: false, error: err.message || "Failed to load order details." };
+  }
+}
+
+/**
+ * Admin: Update Order Status (Fulfillment lifecycle)
+ */
+export async function updateOrderStatusAction(
+  orderId: string,
+  newStatus: string,
+  trackingNumber?: string
+): Promise<ActionResult> {
+  try {
+    await requireAdmin();
+    await connectDB();
+
+    const order = await Order.findById(orderId);
+    if (!order) return { success: false, error: "Order not found." };
+
+    order.orderStatus = newStatus as any;
+    if (trackingNumber) {
+      order.trackingNumber = trackingNumber.trim();
+    }
+    await order.save();
+
+    // Create notification for customer
+    await Notification.create({
+      userId: order.customerId,
+      target: "CUSTOMER",
+      title: `Order Update: ${newStatus}`,
+      message: `Your order #${order.orderNumber} status has changed to ${newStatus}.`,
+      link: `/account/orders/${order._id}`,
+      type: newStatus === "SHIPPED" ? "ORDER_SHIPPED" : newStatus === "DELIVERED" ? "ORDER_DELIVERED" : "GENERAL",
+    });
+
+    revalidatePath(`/admin/orders`);
+    revalidatePath(`/admin/orders/${orderId}`);
+    return { success: true, message: `Order #${order.orderNumber} updated to ${newStatus}.` };
+  } catch (err: any) {
+    return { success: false, error: err.message || "Failed to update order status." };
+  }
+}
+
+/**
+ * Admin: Get Customers list with lifetime spend and order counts
+ */
+export async function getCustomersAction(): Promise<ActionResult<any[]>> {
+  try {
+    await requireAdmin();
+    await connectDB();
+
+    const customers = await User.find({ role: "CUSTOMER" })
+      .select("-passwordHash -resetPasswordToken -resetPasswordExpire")
+      .sort({ createdAt: -1 })
+      .lean();
+
+    const enriched = await Promise.all(
+      customers.map(async (c) => {
+        const orders = await Order.find({ customerId: c._id, paymentStatus: "PAID" }).select("total").lean();
+        const totalSpent = orders.reduce((sum, o) => sum + (o.total || 0), 0);
+        return {
+          ...c,
+          _id: (c._id as any).toString(),
+          orderCount: orders.length,
+          totalSpent,
+        };
+      })
+    );
+
+    return { success: true, data: enriched };
+  } catch (err: any) {
+    return { success: false, error: err.message || "Failed to load customers." };
+  }
+}
+
