@@ -178,6 +178,146 @@ const COLORWAYS: Colorway[] = [
   },
 ];
 
+// ---------------------------------------------------------------------------
+// Dynamic product-color theming.
+// The stage backdrop + accent buttons follow the active product's variant color
+// (matched by color name), so the system matches whatever the admin adds.
+// ---------------------------------------------------------------------------
+interface ProductTheme {
+  mobileBg: string;
+  desktopBg: string;
+  accentBtnBg: string;
+  accentBtnText: string;
+}
+
+const PRODUCT_THEMES: Record<string, ProductTheme> = {
+  black: {
+    mobileBg: "from-[#2e2e36] via-[#1c1c22] to-[#0a0a0c]",
+    desktopBg: "radial-gradient(ellipse at 50% 45%, #383842 0%, #1c1c22 45%, #0a0a0d 100%)",
+    accentBtnBg: "bg-white hover:bg-neutral-200",
+    accentBtnText: "text-neutral-950",
+  },
+  white: {
+    mobileBg: "from-[#64748b] via-[#475569] to-[#1e293b]",
+    desktopBg: "radial-gradient(ellipse at 50% 45%, #94a3b8 0%, #475569 50%, #1e293b 100%)",
+    accentBtnBg: "bg-white hover:bg-neutral-200",
+    accentBtnText: "text-neutral-950",
+  },
+  red: {
+    mobileBg: "from-[#ff2a6d] via-[#e1144b] to-[#750420]",
+    desktopBg: "radial-gradient(ellipse at 50% 45%, #ff2a6d 0%, #e1144b 45%, #750420 100%)",
+    accentBtnBg: "bg-[#ff1a53] hover:bg-[#e00f44]",
+    accentBtnText: "text-white",
+  },
+  yellow: {
+    mobileBg: "from-[#f59e0b] via-[#d97706] to-[#451a03]",
+    desktopBg: "radial-gradient(ellipse at 50% 45%, #eab308 0%, #a16207 45%, #451a03 100%)",
+    accentBtnBg: "bg-[#f59e0b] hover:bg-[#d97706]",
+    accentBtnText: "text-neutral-950",
+  },
+  brown: {
+    mobileBg: "from-[#8c5338] via-[#6e3f28] to-[#260d01]",
+    desktopBg: "radial-gradient(ellipse at 50% 45%, #8c5338 0%, #5c2d17 45%, #260d01 100%)",
+    accentBtnBg: "bg-[#8c5338] hover:bg-[#6e3f28]",
+    accentBtnText: "text-white",
+  },
+  orange: {
+    mobileBg: "from-[#f97316] via-[#ea580c] to-[#7c2d12]",
+    desktopBg: "radial-gradient(ellipse at 50% 45%, #f97316 0%, #c2410c 45%, #431407 100%)",
+    accentBtnBg: "bg-[#ea580c] hover:bg-[#c2410c]",
+    accentBtnText: "text-white",
+  },
+  green: {
+    mobileBg: "from-[#22c55e] via-[#16a34a] to-[#052e16]",
+    desktopBg: "radial-gradient(ellipse at 50% 45%, #22c55e 0%, #15803d 45%, #052e16 100%)",
+    accentBtnBg: "bg-[#22c55e] hover:bg-[#16a34a]",
+    accentBtnText: "text-neutral-950",
+  },
+  blue: {
+    mobileBg: "from-[#60a5fa] via-[#2563eb] to-[#172554]",
+    desktopBg: "radial-gradient(ellipse at 50% 45%, #60a5fa 0%, #1e40af 45%, #172554 100%)",
+    accentBtnBg: "bg-[#3b82f6] hover:bg-[#2563eb]",
+    accentBtnText: "text-white",
+  },
+  navy: {
+    mobileBg: "from-[#475569] via-[#1e293b] to-[#020617]",
+    desktopBg: "radial-gradient(ellipse at 50% 45%, #475569 0%, #1e293b 50%, #020617 100%)",
+    accentBtnBg: "bg-white hover:bg-neutral-200",
+    accentBtnText: "text-neutral-950",
+  },
+  pink: {
+    mobileBg: "from-[#f9a8d4] via-[#db2777] to-[#500724]",
+    desktopBg: "radial-gradient(ellipse at 50% 45%, #f9a8d4 0%, #be185d 45%, #500724 100%)",
+    accentBtnBg: "bg-[#ec4899] hover:bg-[#db2777]",
+    accentBtnText: "text-white",
+  },
+  purple: {
+    mobileBg: "from-[#c4b5fd] via-[#7c3aed] to-[#2e1065]",
+    desktopBg: "radial-gradient(ellipse at 50% 45%, #c4b5fd 0%, #6d28d9 45%, #2e1065 100%)",
+    accentBtnBg: "bg-[#8b5cf6] hover:bg-[#7c3aed]",
+    accentBtnText: "text-white",
+  },
+  gray: {
+    mobileBg: "from-[#9ca3af] via-[#4b5563] to-[#111827]",
+    desktopBg: "radial-gradient(ellipse at 50% 45%, #9ca3af 0%, #374151 45%, #111827 100%)",
+    accentBtnBg: "bg-white hover:bg-neutral-200",
+    accentBtnText: "text-neutral-950",
+  },
+  beige: {
+    mobileBg: "from-[#e3d3ae] via-[#a89060] to-[#3a2f1d]",
+    desktopBg: "radial-gradient(ellipse at 50% 45%, #f5eeda 0%, #a89060 45%, #3a2f1d 100%)",
+    accentBtnBg: "bg-[#e7d8b7] hover:bg-[#d9c69a]",
+    accentBtnText: "text-neutral-950",
+  },
+  maroon: {
+    mobileBg: "from-[#ef4444] via-[#7f1d1d] to-[#1c0505]",
+    desktopBg: "radial-gradient(ellipse at 50% 45%, #ef4444 0%, #7f1d1d 45%, #1c0505 100%)",
+    accentBtnBg: "bg-[#991b1b] hover:bg-[#7f1d1d]",
+    accentBtnText: "text-white",
+  },
+  teal: {
+    mobileBg: "from-[#5eead4] via-[#0f766e] to-[#042f2e]",
+    desktopBg: "radial-gradient(ellipse at 50% 45%, #5eead4 0%, #0f766e 45%, #042f2e 100%)",
+    accentBtnBg: "bg-[#14b8a6] hover:bg-[#0d9488]",
+    accentBtnText: "text-neutral-950",
+  },
+};
+
+// Ordered keyword groups — first match wins (specific shades before base hues).
+const THEME_KEYWORDS: { theme: string; keywords: string[] }[] = [
+  { theme: "navy", keywords: ["navy", "midnight"] },
+  { theme: "beige", keywords: ["beige", "cream", "nude", "tan", "khaki", "sand"] },
+  { theme: "maroon", keywords: ["maroon", "burgundy", "wine", "oxblood"] },
+  { theme: "pink", keywords: ["pink", "rose", "peach", "magenta", "fuchsia"] },
+  { theme: "purple", keywords: ["purple", "violet", "lavender", "plum", "lilac"] },
+  { theme: "teal", keywords: ["teal", "turquoise", "cyan", "aqua"] },
+  { theme: "blue", keywords: ["blue", "denim", "indigo", "royal", "sky", "cobalt"] },
+  { theme: "gray", keywords: ["grey", "gray", "ash", "slate", "silver", "graphite", "charcoal"] },
+  { theme: "white", keywords: ["white", "optic", "ivory", "off-white", "offwhite"] },
+  { theme: "black", keywords: ["black", "noir", "jet", "onyx"] },
+  { theme: "yellow", keywords: ["yellow", "gold", "mustard"] },
+  { theme: "orange", keywords: ["orange", "terracotta", "rust", "coral", "burnt"] },
+  { theme: "brown", keywords: ["brown", "chocolate", "coffee", "mocha", "cocoa"] },
+  { theme: "green", keywords: ["green", "forest", "emerald", "olive", "army", "lime", "mint", "sage", "pine"] },
+  { theme: "red", keywords: ["red", "scarlet", "crimson", "raspberry"] },
+];
+
+function getProductTheme(colorName: string | undefined): ProductTheme {
+  const normalized = (colorName || "").toLowerCase();
+  for (const group of THEME_KEYWORDS) {
+    if (group.keywords.some((k) => normalized.includes(k))) {
+      return PRODUCT_THEMES[group.theme];
+    }
+  }
+  return {
+    mobileBg: "from-[#3f3f46] via-[#18181b] to-[#09090b]",
+    desktopBg: "radial-gradient(ellipse at 50% 45%, #3f3f46 0%, #18181b 45%, #09090b 100%)",
+    accentBtnBg: "bg-white hover:bg-neutral-200",
+    accentBtnText: "text-neutral-950",
+  };
+}
+
+// Fallback size pills for the mock (no-product) showcase
 const AVAILABLE_SIZES = ["Xl", "2xl", "3xl", "4xl"];
 
 // SVG Icons matching mockup
@@ -286,13 +426,21 @@ export function InteractiveStage({ products }: { products?: HeroProduct[] }) {
     : activeColor.compareAtPrice;
   const displaySizes: string[] = hasRealProducts ? realSizes : AVAILABLE_SIZES;
   const displayEffectiveSize = hasRealProducts ? effectiveSize : selectedSize || "Xl";
-  // Keep the signature dark-studio backdrop from the screenshot for real products
-  const displayMobileBg = hasRealProducts
-    ? COLORWAYS[0].mobileBg
-    : activeColor.mobileBg;
-  const displayDesktopBg = hasRealProducts
-    ? COLORWAYS[0].desktopBg
-    : activeColor.desktopBg;
+  // Stage follows the active product's color: backdrop + accents adapt per
+  // product (and per color selected within a product). Mock mode keeps its
+  // per-colorway look unchanged.
+  const activeTheme: ProductTheme = hasRealProducts
+    ? getProductTheme(effectiveColor || activeVariant?.color)
+    : {
+        mobileBg: activeColor.mobileBg,
+        desktopBg: activeColor.desktopBg,
+        accentBtnBg: activeColor.accentBtnBg,
+        accentBtnText: activeColor.accentBtnText,
+      };
+  const displayMobileBg = activeTheme.mobileBg;
+  const displayDesktopBg = activeTheme.desktopBg;
+  const displayAccentBg = activeTheme.accentBtnBg;
+  const displayAccentText = activeTheme.accentBtnText;
 
   const handleNext = () => {
     setActiveIdx((prev) => (prev + 1) % slideCount);
@@ -409,7 +557,7 @@ export function InteractiveStage({ products }: { products?: HeroProduct[] }) {
                         }}
                         className="flex flex-col items-center text-center group cursor-pointer transition-transform active:scale-90"
                       >
-                        <div className="w-14 h-16 flex items-center justify-center drop-shadow-md group-hover:scale-105 transition-transform overflow-hidden rounded-lg bg-black/30">
+                        <div className="w-14 h-16 flex items-center justify-center drop-shadow-md group-hover:scale-105 transition-transform overflow-hidden bg-transparent">
                           {thumb ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={thumb} alt={p.name} className="w-full h-full object-cover" />
@@ -462,12 +610,19 @@ export function InteractiveStage({ products }: { products?: HeroProduct[] }) {
             <div className="transition-all duration-700 transform scale-95 sm:scale-105">
               {hasRealProducts && activeProduct ? (
                 realImage ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={realImage}
-                    alt={displayName}
-                    className="w-[270px] h-[340px] object-cover rounded-3xl shadow-2xl border border-white/10"
-                  />
+                  <div className="flex flex-col items-center bg-transparent">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={realImage}
+                      alt={displayName}
+                      className="w-[270px] h-[340px] object-contain bg-transparent"
+                      style={{ filter: "drop-shadow(0 25px 35px rgba(0,0,0,0.55))" }}
+                    />
+                    <div
+                      className="rounded-[100%] bg-black/45 blur-md pointer-events-none mt-1"
+                      style={{ width: 270 * 0.72, height: 340 * 0.08 }}
+                    />
+                  </div>
                 ) : (
                   <HangerGarment
                     color={mapToGarmentKey(activeVariant?.color || "")}
@@ -589,7 +744,7 @@ export function InteractiveStage({ products }: { products?: HeroProduct[] }) {
             <button
               onClick={handleBuyNow}
               disabled={hasRealProducts && isRealOutOfStock}
-              className={`py-3 px-4 rounded-full ${activeColor.accentBtnBg} ${activeColor.accentBtnText} font-bold text-xs shadow-lg shadow-black/25 text-center transition-transform active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed`}
+              className={`py-3 px-4 rounded-full ${displayAccentBg} ${displayAccentText} font-bold text-xs shadow-lg shadow-black/25 text-center transition-transform active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed`}
             >
               {hasRealProducts && isRealOutOfStock ? "Sold Out" : "Buy Now"}
             </button>
@@ -613,6 +768,7 @@ export function InteractiveStage({ products }: { products?: HeroProduct[] }) {
         className="hidden md:flex min-h-screen w-full text-white flex-col justify-between relative overflow-hidden transition-all duration-700"
         style={{
           background: displayDesktopBg,
+          transition: "background 0.7s ease",
         }}
       >
         {/* Ambient Top Shadow */}
@@ -760,12 +916,19 @@ export function InteractiveStage({ products }: { products?: HeroProduct[] }) {
               <div className="transition-all duration-700 hover:scale-103 cursor-pointer" onClick={handleNext}>
                 {hasRealProducts && activeProduct ? (
                   realImage ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={realImage}
-                      alt={displayName}
-                      className="w-[330px] h-[410px] object-cover rounded-3xl shadow-2xl border border-white/10"
-                    />
+                    <div className="flex flex-col items-center bg-transparent">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={realImage}
+                        alt={displayName}
+                        className="w-[330px] h-[410px] object-contain bg-transparent"
+                        style={{ filter: "drop-shadow(0 30px 45px rgba(0,0,0,0.55))" }}
+                      />
+                      <div
+                        className="rounded-[100%] bg-black/45 blur-md pointer-events-none mt-1"
+                        style={{ width: 330 * 0.72, height: 410 * 0.08 }}
+                      />
+                    </div>
                   ) : (
                     <HangerGarment
                       color={mapToGarmentKey(activeVariant?.color || "")}
@@ -906,7 +1069,7 @@ export function InteractiveStage({ products }: { products?: HeroProduct[] }) {
                 <button
                   onClick={handleBuyNow}
                   disabled={hasRealProducts && isRealOutOfStock}
-                  className={`w-full py-2.5 px-4 rounded-full ${activeColor.accentBtnBg} ${activeColor.accentBtnText} text-xs font-extrabold transition-all cursor-pointer shadow-xl shadow-black/20 disabled:opacity-40 disabled:cursor-not-allowed`}
+                  className={`w-full py-2.5 px-4 rounded-full ${displayAccentBg} ${displayAccentText} text-xs font-extrabold transition-all cursor-pointer shadow-xl shadow-black/20 disabled:opacity-40 disabled:cursor-not-allowed`}
                 >
                   {hasRealProducts && isRealOutOfStock ? "Sold Out" : "Buy Now"}
                 </button>
@@ -926,7 +1089,8 @@ export function InteractiveStage({ products }: { products?: HeroProduct[] }) {
                   <img
                     src={upcomingImage}
                     alt={upcomingProduct.name}
-                    className="w-20 h-[102px] object-cover rounded-xl shadow-2xl border border-white/10"
+                    className="w-20 h-[102px] object-contain bg-transparent"
+                    style={{ filter: "drop-shadow(0 12px 18px rgba(0,0,0,0.55))" }}
                   />
                 ) : (
                   <HangerGarment
