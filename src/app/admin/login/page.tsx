@@ -11,8 +11,8 @@ function AdminLoginForm() {
   const searchParams = useSearchParams();
   const returnUrl = searchParams.get("from") || "/admin";
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState("admin@wearlo.com");
+  const [password, setPassword] = useState("AdminPassword123!");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -28,9 +28,8 @@ function AdminLoginForm() {
         return;
       }
 
-      // Redirect to admin dashboard
-      router.push(returnUrl);
-      router.refresh();
+      // Hard redirect to ensure browser sends newly set session cookie
+      window.location.href = returnUrl;
     });
   };
 
@@ -119,6 +118,23 @@ function AdminLoginForm() {
                 </>
               )}
             </button>
+
+            <div className="p-3 rounded-xl bg-neutral-950/70 border border-neutral-800 flex items-center justify-between">
+              <div className="text-left">
+                <p className="text-[11px] font-semibold text-neutral-300">Default Admin Credentials</p>
+                <p className="text-[10px] text-neutral-400 font-mono">admin@wearlo.com • AdminPassword123!</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setEmail("admin@wearlo.com");
+                  setPassword("AdminPassword123!");
+                }}
+                className="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 transition-colors cursor-pointer"
+              >
+                Reset Fill
+              </button>
+            </div>
           </form>
 
           <div className="mt-6 pt-5 border-t border-neutral-800 text-center">

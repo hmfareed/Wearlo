@@ -26,9 +26,13 @@ if (!global.mongooseCache) {
 }
 
 export async function connectDB(): Promise<typeof mongoose> {
-  if (cached.conn) {
+  if (cached.conn && cached.conn.connection.readyState === 1) {
     return cached.conn;
   }
+
+  try {
+    dns.setServers(["8.8.8.8", "1.1.1.1", "8.8.4.4"]);
+  } catch {}
 
   const uri = process.env.MONGODB_URI || MONGODB_URI;
   if (!uri) {
@@ -37,9 +41,10 @@ export async function connectDB(): Promise<typeof mongoose> {
     );
   }
 
-  if (!cached.promise) {
+  if (!cached.promise || (cached.conn && cached.conn.connection.readyState === 0)) {
     const opts = {
       bufferCommands: false,
+      serverSelectionTimeoutMS: 10000,
     };
 
     cached.promise = mongoose.connect(uri, opts).then((mongooseInstance) => {
