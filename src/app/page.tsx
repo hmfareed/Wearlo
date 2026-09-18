@@ -1,6 +1,5 @@
 import React from "react";
 import Link from "next/link";
-import { StoreNavbar } from "@/components/storefront/StoreNavbar";
 import { CartDrawer } from "@/components/storefront/CartDrawer";
 import { CartProvider } from "@/context/CartContext";
 import { InteractiveStage } from "@/components/storefront/InteractiveStage";
@@ -38,10 +37,9 @@ export default function HomePage() {
   return (
     <CartProvider>
       <div className="min-h-screen bg-neutral-950 text-neutral-100 flex flex-col selection:bg-amber-500/30">
-        <StoreNavbar />
         <CartDrawer />
 
-        {/* Hero: Interactive Hanger Showcase Stage */}
+        {/* Hero: Interactive Hanger Showcase Stage matching mockups */}
         <InteractiveStage />
 
         {/* Featured Categories */}
