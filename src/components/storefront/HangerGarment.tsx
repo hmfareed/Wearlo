@@ -176,237 +176,176 @@ export function HangerGarment({
         </defs>
 
         {/* ========================================================
-            1. INTERIOR BACK COLLAR & WOVEN LABEL
-            ======================================================== */}
-        <g id="inside-collar">
-          {/* Interior back neck fabric with solid base */}
-          <path
-            d="M116 70 C116 70 130 58 150 58 C170 58 184 70 184 70 C184 78 170 88 150 88 C130 88 116 78 116 70 Z"
-            fill={c.collarInner}
-          />
-          <path
-            d="M116 70 C116 70 130 58 150 58 C170 58 184 70 184 70 C184 78 170 88 150 88 C130 88 116 78 116 70 Z"
-            fill={`url(#collarShadow-${uid})`}
-          />
-          {/* Minimalist White Size/Brand Tag */}
-          <rect
-            x="146"
-            y="65"
-            width="8"
-            height="14"
-            rx="1.5"
-            fill={c.tagColor}
-            opacity="0.95"
-          />
-        </g>
-
-        {/* ========================================================
-            2. WOODEN HANGER (Inside shirt: only hook & apex emerge)
-            ======================================================== */}
-        <g id="hanger-wood">
-          {/* Contoured Teak Wooden Apex entering the collar */}
-          <path
-            d="M150 44
-               C141 47 127 56 112 68
-               L106 74
-               C124 64 138 58 150 58
-               C162 58 176 64 194 74
-               L188 68
-               C173 56 159 47 150 44 Z"
-            fill="#b45309"
-          />
-          <path
-            d="M150 44
-               C141 47 127 56 112 68
-               L106 74
-               C124 64 138 58 150 58
-               C162 58 176 64 194 74
-               L188 68
-               C173 56 159 47 150 44 Z"
-            fill={`url(#woodGrad-${uid})`}
-            filter="drop-shadow(0 2px 3px rgba(0,0,0,0.35))"
-          />
-          {/* Teak Wood Hook Mount Cap */}
-          <path
-            d="M144 44 C144 40 156 40 156 44 L154 50 C154 52 146 52 146 50 Z"
-            fill={`url(#woodGrad-${uid})`}
-          />
-        </g>
-
-        {/* ========================================================
-            3. CHROME HOOK
+            1. CHROME HOOK
             ======================================================== */}
         <g id="hanger-hook">
-          {/* Swivel Mount Ring */}
           <ellipse cx="150" cy="45" rx="4.5" ry="2.5" fill="#64748b" />
           <ellipse cx="150" cy="45" rx="4.5" ry="2.5" fill={`url(#hookGrad-${uid})`} />
-          {/* Curved Chrome Hook Stem & Loop */}
           <path
             d="M150 44 C150 35 149 25 148 18 C147 8 154 2 164 2 C174 2 180 10 179 20 C178 26 172 31 165 33"
             stroke={`url(#hookGrad-${uid})`}
-            strokeWidth="3.8"
+            strokeWidth="3.5"
             strokeLinecap="round"
             fill="none"
           />
         </g>
 
         {/* ========================================================
-            4. T-SHIRT BODY & DROPPED BOX SLEEVES (Over the hanger)
+            2. WOODEN HANGER (BEHIND THE SHIRT!)
+            ======================================================== */}
+        <g id="hanger-wood">
+          {/* Natural Teak Wooden Hanger Apex (Steep angle entering behind collar) */}
+          <path
+            d="M144 46
+               C146 44 154 44 156 46
+               C164 48 174 60 186 80
+               L188 88
+               C184 90 178 88 174 84
+               L168 76
+               C160 68 155 64 150 64
+               C145 64 140 68 132 76
+               L126 84
+               C122 88 116 90 112 88
+               L114 80
+               C126 60 136 48 144 46 Z"
+            fill="#b45309"
+          />
+          <path
+            d="M144 46
+               C146 44 154 44 156 46
+               C164 48 174 60 186 80
+               L188 88
+               C184 90 178 88 174 84
+               L168 76
+               C160 68 155 64 150 64
+               C145 64 140 68 132 76
+               L126 84
+               C122 88 116 90 112 88
+               L114 80
+               C126 60 136 48 144 46 Z"
+            fill={`url(#woodGrad-${uid})`}
+            filter="drop-shadow(0 3px 4px rgba(0,0,0,0.45))"
+          />
+          {/* Teak Wood Mount Cap */}
+          <path
+            d="M146 46 C146 42 154 42 154 46 L152 51 C152 53 148 53 148 51 Z"
+            fill={`url(#woodGrad-${uid})`}
+          />
+        </g>
+
+        {/* ========================================================
+            3. INTERIOR BACK COLLAR & WOVEN BRAND TAG
+            ======================================================== */}
+        <g id="inside-collar">
+          <ellipse cx="150" cy="80" rx="32" ry="14" fill={c.collarInner} />
+          <ellipse cx="150" cy="80" rx="32" ry="14" fill={`url(#collarShadow-${uid})`} />
+
+          {/* Crisp Minimalist White Woven Tag */}
+          <rect x="146" y="73" width="8" height="15" rx="1.5" fill={c.tagColor} opacity="0.95" />
+          <line x1="148" y1="84" x2="152" y2="84" stroke="#000000" strokeWidth="1" strokeLinecap="round" opacity="0.6" />
+        </g>
+
+        {/* ========================================================
+            4. T-SHIRT BODY & SHOULDERS (IN FRONT OF HANGER!)
             ======================================================== */}
         <g id="tshirt-main">
-          {/* Solid 100% Opaque Base Layer to prevent background bleed */}
+          {/* 100% Solid Opaque Base Fill */}
           <path
-            d="M116 70
-               C106 72 90 78 70 88
-               L22 136
-               C18 140 21 148 27 150
-               L58 160
-               C62 161 67 159 69 155
-               L76 138
-               L74 315
-               C74 322 80 327 87 327
-               L213 327
-               C220 327 226 322 226 315
-               L224 138
-               L231 155
-               C233 159 238 161 242 160
-               L273 150
-               C279 148 282 140 278 136
-               L230 88
-               C210 78 194 72 184 70
-               C180 84 167 93 150 93
-               C133 93 120 84 116 70 Z"
+            d="M118 78
+               C106 80 90 86 70 96
+               L22 142
+               C18 146 21 154 27 156
+               L58 166
+               C62 167 67 165 69 161
+               L76 144
+               L74 320
+               C74 327 80 332 87 332
+               L213 332
+               C220 332 226 327 226 320
+               L224 144
+               L231 161
+               C233 165 238 167 242 166
+               L273 156
+               C279 154 282 146 278 142
+               L230 96
+               C210 86 194 80 182 78
+               C180 94 167 104 150 104
+               C133 104 120 94 118 78 Z"
             fill={c.body}
           />
 
-          {/* Rich Fabric Drape Gradient */}
+          {/* Fabric Drape Gradient */}
           <path
-            d="M116 70
-               C106 72 90 78 70 88
-               L22 136
-               C18 140 21 148 27 150
-               L58 160
-               C62 161 67 159 69 155
-               L76 138
-               L74 315
-               C74 322 80 327 87 327
-               L213 327
-               C220 327 226 322 226 315
-               L224 138
-               L231 155
-               C233 159 238 161 242 160
-               L273 150
-               C279 148 282 140 278 136
-               L230 88
-               C210 78 194 72 184 70
-               C180 84 167 93 150 93
-               C133 93 120 84 116 70 Z"
+            d="M118 78
+               C106 80 90 86 70 96
+               L22 142
+               C18 146 21 154 27 156
+               L58 166
+               C62 167 67 165 69 161
+               L76 144
+               L74 320
+               C74 327 80 332 87 332
+               L213 332
+               C220 332 226 327 226 320
+               L224 144
+               L231 161
+               C233 165 238 167 242 166
+               L273 156
+               C279 154 282 146 278 142
+               L230 96
+               C210 86 194 80 182 78
+               C180 94 167 104 150 104
+               C133 104 120 94 118 78 Z"
             fill={`url(#bodyGrad-${uid})`}
-            stroke="rgba(0,0,0,0.12)"
+            stroke="rgba(0,0,0,0.15)"
             strokeWidth="0.8"
           />
 
-          {/* Ambient Lighting & Torso Gradient Overlay */}
+          {/* Ambient Lighting Overlay */}
           <path
-            d="M116 70
-               C106 72 90 78 70 88
-               L22 136
-               C18 140 21 148 27 150
-               L58 160
-               C62 161 67 159 69 155
-               L76 138
-               L74 315
-               C74 322 80 327 87 327
-               L213 327
-               C220 327 226 322 226 315
-               L224 138
-               L231 155
-               C233 159 238 161 242 160
-               L273 150
-               C279 148 282 140 278 136
-               L230 88
-               C210 78 194 72 184 70
-               C180 84 167 93 150 93
-               C133 93 120 84 116 70 Z"
+            d="M118 78
+               C106 80 90 86 70 96
+               L22 142
+               C18 146 21 154 27 156
+               L58 166
+               C62 167 67 165 69 161
+               L76 144
+               L74 320
+               C74 327 80 332 87 332
+               L213 332
+               C220 332 226 327 226 320
+               L224 144
+               L231 161
+               C233 165 238 167 242 166
+               L273 156
+               C279 154 282 146 278 142
+               L230 96
+               C210 86 194 80 182 78
+               C180 94 167 104 150 104
+               C133 104 120 94 118 78 Z"
             fill={`url(#torsoOverlay-${uid})`}
           />
 
-          {/* ========================================================
-              5. REALISTIC FABRIC FOLDS & SHADOWS
-              ======================================================== */}
-          {/* Left Torso Vertical Drape Fold */}
-          <path
-            d="M76 138 C80 165 84 195 82 230 C80 260 76 295 78 325"
-            stroke={c.foldColor}
-            strokeWidth="2.2"
-            strokeOpacity="0.35"
-            strokeLinecap="round"
-            fill="none"
-          />
-
-          {/* Right Torso Vertical Drape Fold */}
-          <path
-            d="M224 138 C220 165 216 195 218 230 C220 260 224 295 222 325"
-            stroke={c.foldColor}
-            strokeWidth="2.2"
-            strokeOpacity="0.35"
-            strokeLinecap="round"
-            fill="none"
-          />
-
-          {/* Left Sleeve Crease */}
-          <path
-            d="M70 88 C62 105 50 125 45 145"
-            stroke={c.foldColor}
-            strokeWidth="1.8"
-            strokeOpacity="0.3"
-            strokeLinecap="round"
-            fill="none"
-          />
-
-          {/* Right Sleeve Crease */}
-          <path
-            d="M230 88 C238 105 250 125 255 145"
-            stroke={c.foldColor}
-            strokeWidth="1.8"
-            strokeOpacity="0.3"
-            strokeLinecap="round"
-            fill="none"
-          />
-
-          {/* Chest Center Boxy Crease */}
-          <path
-            d="M136 110 C134 140 137 180 135 220"
-            stroke={c.foldColor}
-            strokeWidth="1.2"
-            strokeOpacity="0.2"
-            strokeLinecap="round"
-            fill="none"
-          />
-
-          {/* Hemline subtle curve shadow */}
-          <path
-            d="M82 324 C115 329 185 329 218 324"
-            stroke={c.foldColor}
-            strokeWidth="2"
-            strokeOpacity="0.25"
-            strokeLinecap="round"
-            fill="none"
-          />
+          {/* Fabric Drape Folds */}
+          <path d="M76 144 C80 170 84 200 82 235 C80 265 76 300 78 330" stroke={c.foldColor} strokeWidth="2.2" strokeOpacity="0.3" strokeLinecap="round" fill="none" />
+          <path d="M224 144 C220 170 216 200 218 235 C220 265 224 300 222 330" stroke={c.foldColor} strokeWidth="2.2" strokeOpacity="0.3" strokeLinecap="round" fill="none" />
+          <path d="M70 96 C62 112 50 132 45 152" stroke={c.foldColor} strokeWidth="1.6" strokeOpacity="0.25" strokeLinecap="round" fill="none" />
+          <path d="M230 96 C238 112 250 132 255 152" stroke={c.foldColor} strokeWidth="1.6" strokeOpacity="0.25" strokeLinecap="round" fill="none" />
+          <path d="M82 329 C115 334 185 334 218 329" stroke={c.foldColor} strokeWidth="2" strokeOpacity="0.25" strokeLinecap="round" fill="none" />
 
           {/* ========================================================
-              6. THICK RIBBED CREWNECK COLLAR
+              5. THICK RIBBED CREWNECK COLLAR
               ======================================================== */}
           <path
-            d="M116 70
-               C120 84 133 93 150 93
-               C167 93 180 84 184 70
-               C179 78 166 85 150 85
-               C134 85 121 78 116 70 Z"
+            d="M118 78
+               C121 92 133 104 150 104
+               C167 104 179 92 182 78
+               C177 86 165 94 150 94
+               C135 94 123 86 118 78 Z"
             fill={c.collarColor}
             stroke={c.foldColor}
             strokeWidth="0.8"
-            filter="drop-shadow(0 2px 3px rgba(0,0,0,0.25))"
+            filter="drop-shadow(0 2px 3px rgba(0,0,0,0.35))"
           />
         </g>
       </svg>
