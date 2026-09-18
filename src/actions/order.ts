@@ -10,7 +10,7 @@ import { Coupon } from "@/models/Coupon";
 import { InventoryTransaction } from "@/models/InventoryTransaction";
 import { Notification } from "@/models/Notification";
 import { initializePaystackPayment } from "@/lib/paystack";
-import { revalidatePath } from "next/cache";
+import { safeRevalidatePath } from "@/lib/utils";
 
 export interface CreateOrderInput {
   customer: {
@@ -286,8 +286,8 @@ export async function cancelOrderAction(
       type: "ORDER_CANCELLED",
     });
 
-    revalidatePath("/account/orders");
-    revalidatePath(`/admin/orders`);
+    safeRevalidatePath("/account/orders");
+    safeRevalidatePath(`/admin/orders`);
 
     return {
       success: true,
@@ -335,7 +335,7 @@ export async function requestReturnAction(
       type: "GENERAL",
     });
 
-    revalidatePath(`/account/orders`);
+    safeRevalidatePath(`/account/orders`);
     return {
       success: true,
       message: "Return request submitted. Our support team will review your request.",
