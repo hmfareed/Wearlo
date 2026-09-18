@@ -1,0 +1,2722 @@
+Yes. Since the admin panel design is already selected, the next step should be to turn that **visual design into a complete functional system specification**—not just a list of pages.
+
+The plan below is structured around the admin panel design you provided, with the implementation based on **Next.js + TypeScript + MongoDB/Mongoose + Tailwind + shadcn/ui + Paystack + Cloudinary**. 
+
+# WEARLO — Complete Admin Panel Implementation Specification
+
+## 1. Admin Panel Architecture
+
+The admin panel should be treated as a separate application experience inside the same Next.js project.
+
+```text
+Wearlo E-Commerce
+│
+├── Customer Storefront
+│
+└── Admin Panel
+    │
+    ├── Dashboard
+    ├── Products
+    ├── Categories
+    ├── Inventory
+    ├── Orders
+    ├── Customers
+    ├── Reviews
+    ├── Discounts
+    ├── Promotions
+    ├── Analytics
+    ├── Notifications
+    └── Settings
+```
+
+Suggested route structure:
+
+```text
+/admin
+/admin/products
+/admin/products/new
+/admin/products/[id]
+/admin/categories
+/admin/inventory
+/admin/orders
+/admin/orders/[id]
+/admin/customers
+/admin/customers/[id]
+/admin/reviews
+/admin/discounts
+/admin/promotions
+/admin/analytics
+/admin/notifications
+/admin/settings
+```
+
+---
+
+# 2. Admin Layout
+
+The entire admin application should share one layout.
+
+```text
+┌──────────────────────────────────────────────────────────┐
+│ Sidebar │ Top Header                                     │
+│         ├───────────────────────────────────────────────┤
+│         │                                               │
+│         │             Page Content                      │
+│         │                                               │
+│         │                                               │
+│         │                                               │
+│         └───────────────────────────────────────────────┤
+└──────────────────────────────────────────────────────────┘
+```
+
+## Sidebar
+
+Main navigation:
+
+```text
+Dashboard
+
+Catalog
+  Products
+  Categories
+  Inventory
+
+Orders
+
+Customers
+
+Reviews
+
+Marketing
+  Discounts
+  Promotions
+  Banners
+
+Analytics
+
+Notifications
+
+Settings
+```
+
+The sidebar should support:
+
+- Active state
+- Collapsed state
+- Icons
+- Notification badges
+- Expandable sections
+- Mobile drawer
+- Keyboard accessibility
+
+---
+
+# 3. Admin Authentication
+
+Before anything else, build secure admin authentication.
+
+## Flow
+
+```text
+/admin
+   ↓
+Check authentication
+   ↓
+Authenticated?
+   ├── NO → /admin/login
+   │
+   └── YES
+        ↓
+     Check role
+        ↓
+     ADMIN?
+        ├── NO → Unauthorized
+        └── YES → Dashboard
+```
+
+Admin login:
+
+```text
+Email
+Password
+Remember session
+Forgot password
+```
+
+Do not rely on:
+
+```text
+if (user.role === "ADMIN")
+```
+
+on the client alone.
+
+The server must verify the user's role.
+
+---
+
+# 4. Dashboard
+
+This is the first page after login.
+
+## Dashboard structure
+
+```text
+Dashboard
+
+Good morning, Admin
+
+[Revenue] [Orders] [Customers] [Products]
+
+Sales Overview
+────────────────────────
+
+Revenue Chart
+
+────────────────────────
+
+Recent Orders          Top Products
+──────────────────     ──────────────
+Order #1024            Black T-Shirt
+Order #1023            Brown Jogger
+Order #1022            Cargo Trouser
+
+Low Stock
+────────────────────────
+
+Products requiring attention
+```
+
+---
+
+# 5. Dashboard Statistics
+
+Display:
+
+### Revenue
+
+```text
+GH₵ 45,820
++12.5%
+```
+
+### Orders
+
+```text
+1,248
++8.4%
+```
+
+### Customers
+
+```text
+3,482
++15.2%
+```
+
+### Products
+
+```text
+286
++4.1%
+```
+
+The percentages should be calculated against a comparison period.
+
+Example:
+
+```text
+Current period:
+GH₵45,820
+
+Previous period:
+GH₵40,730
+
+Growth:
++12.5%
+```
+
+Never hard-code dashboard statistics.
+
+---
+
+# 6. Dashboard Date Filters
+
+Allow:
+
+```text
+Today
+Yesterday
+Last 7 days
+Last 30 days
+This month
+Last month
+This year
+Custom range
+```
+
+When the user changes the range:
+
+```text
+Date Range
+   ↓
+API request
+   ↓
+MongoDB aggregation
+   ↓
+Calculate metrics
+   ↓
+Update dashboard
+```
+
+---
+
+# 7. Sales Analytics Chart
+
+The chart should display:
+
+```text
+Revenue
+Orders
+Average Order Value
+```
+
+Example:
+
+```text
+Revenue
+
+GH₵
+50k ┤                 ●
+40k ┤          ●    ●
+30k ┤      ● ●
+20k ┤   ●
+10k ┤ ●
+    └────────────────────
+      Mon Tue Wed Thu Fri
+```
+
+Use a chart library such as Recharts.
+
+---
+
+# 8. Recent Orders
+
+Display:
+
+```text
+Order ID
+Customer
+Items
+Amount
+Payment
+Status
+Date
+```
+
+Example:
+
+| Order | Customer | Amount | Payment | Status |
+|---|---|---:|---|---|
+| #WL1024 | John Mensah | GH₵350 | Paid | Processing |
+| #WL1023 | Sarah Ali | GH₵180 | Paid | Shipped |
+| #WL1022 | David K. | GH₵420 | Pending | Pending |
+
+Clicking an order opens:
+
+```text
+/admin/orders/[id]
+```
+
+---
+
+# 9. Low Stock Widget
+
+Show products approaching the stock threshold.
+
+Example:
+
+```text
+LOW STOCK
+
+Black Oversized T-Shirt
+XL
+3 remaining
+
+Brown Joggers
+M
+2 remaining
+
+Cargo Trousers
+L
+1 remaining
+```
+
+Click:
+
+```text
+View Inventory
+```
+
+→ `/admin/inventory`
+
+---
+
+# 10. Product Management
+
+This is one of the most important admin modules.
+
+Route:
+
+```text
+/admin/products
+```
+
+Page:
+
+```text
+Products
+
+[Search products...] [Category] [Status] [Add Product]
+
+────────────────────────────────────────
+
+Image | Product | Category | Variants | Stock | Price | Status
+```
+
+---
+
+# 11. Product Table
+
+Each product should display:
+
+```text
+Image
+Product name
+SKU
+Category
+Number of variants
+Stock
+Price
+Status
+Created date
+Actions
+```
+
+Actions:
+
+```text
+View
+Edit
+Duplicate
+Archive
+Delete
+```
+
+Use a dropdown menu rather than cluttering the table.
+
+---
+
+# 12. Product Creation Flow
+
+Click:
+
+```text
++ Add Product
+```
+
+→ `/admin/products/new`
+
+The form should be divided into sections.
+
+```text
+Create Product
+
+1. Basic Information
+2. Images
+3. Variants
+4. Pricing
+5. Inventory
+6. SEO
+7. Publishing
+```
+
+---
+
+# 13. Basic Product Information
+
+Fields:
+
+```text
+Product Name
+Slug
+Description
+Category
+Subcategory
+Brand
+Tags
+```
+
+Example:
+
+```text
+Name:
+Oversized Essential T-Shirt
+
+Slug:
+oversized-essential-t-shirt
+
+Category:
+T-Shirts
+
+Description:
+Heavyweight 280 GSM combed cotton...
+```
+
+Slug should be automatically generated but editable.
+
+---
+
+# 14. Product Image Management
+
+Upload images to Cloudinary.
+
+Flow:
+
+```text
+Select image
+      ↓
+Client validation
+      ↓
+Upload
+      ↓
+Cloudinary
+      ↓
+Receive URL
+      ↓
+Store URL in product
+```
+
+Support:
+
+- Multiple images
+- Drag to reorder
+- Primary image
+- Delete image
+- Preview
+- Upload progress
+
+Do not store actual image binaries in MongoDB.
+
+---
+
+# 15. Product Variants
+
+This is extremely important for clothing.
+
+Example:
+
+```text
+Product
+Oversized T-Shirt
+
+Colors:
+Black
+White
+Brown
+
+Sizes:
+S
+M
+L
+XL
+2XL
+3XL
+```
+
+The system generates combinations:
+
+```text
+Black / S
+Black / M
+Black / L
+Black / XL
+
+White / S
+White / M
+White / L
+White / XL
+```
+
+Each variant gets:
+
+```text
+SKU
+Price
+Stock
+Color
+Size
+Image
+Status
+```
+
+---
+
+# 16. Variant Example
+
+```text
+Variant
+
+Color: Black
+Size: XL
+SKU: OTS-BLK-XL
+
+Price:
+GH₵150
+
+Compare-at price:
+GH₵200
+
+Stock:
+25
+```
+
+The admin should be able to edit variants individually.
+
+---
+
+# 17. Pricing
+
+Support:
+
+```text
+Regular Price
+Sale Price
+Cost Price
+Compare-at Price
+```
+
+Example:
+
+```text
+Cost: GH₵80
+Regular: GH₵150
+Sale: GH₵120
+```
+
+This allows future profit calculations.
+
+---
+
+# 18. Inventory
+
+Each variant must have independent inventory.
+
+Example:
+
+```text
+Black / S → 5
+Black / M → 15
+Black / L → 20
+Black / XL → 3
+```
+
+Never store only one global stock number for clothing products with variants.
+
+---
+
+# 19. Product Status
+
+Products should have:
+
+```text
+DRAFT
+ACTIVE
+ARCHIVED
+OUT_OF_STOCK
+```
+
+Flow:
+
+```text
+Create
+ ↓
+Draft
+ ↓
+Admin publishes
+ ↓
+Active
+ ↓
+Stock reaches 0
+ ↓
+Out of Stock
+```
+
+A product can automatically become available again when inventory is replenished.
+
+---
+
+# 20. Categories
+
+Route:
+
+```text
+/admin/categories
+```
+
+Categories:
+
+```text
+T-Shirts
+Trousers
+Joggers
+Hoodies
+Sweatshirts
+Shorts
+Jackets
+```
+
+Each category can have:
+
+```text
+Name
+Slug
+Description
+Image
+Status
+Sort order
+SEO
+```
+
+---
+
+# 21. Category Flow
+
+```text
+Admin
+ ↓
+Categories
+ ↓
+Create Category
+ ↓
+Enter information
+ ↓
+Upload image
+ ↓
+Save
+ ↓
+MongoDB
+ ↓
+Category appears in storefront
+```
+
+If a category is deleted, products should not silently lose their category.
+
+Use:
+
+```text
+Archive category
+```
+
+or require reassignment first.
+
+---
+
+# 22. Inventory Page
+
+Route:
+
+```text
+/admin/inventory
+```
+
+Structure:
+
+```text
+Inventory
+
+[Search] [Category] [Stock Status]
+
+Total Items
+Low Stock
+Out of Stock
+Inventory Value
+
+────────────────────────
+
+Product
+Variant
+SKU
+Current Stock
+Reserved
+Available
+Status
+```
+
+---
+
+# 23. Inventory Concepts
+
+Use:
+
+```text
+Physical Stock
+Reserved Stock
+Available Stock
+```
+
+Example:
+
+```text
+Physical = 20
+Reserved = 3
+
+Available = 17
+```
+
+This is useful when orders are temporarily reserving stock.
+
+---
+
+# 24. Stock Adjustment
+
+Admin can select:
+
+```text
+Adjust Stock
+```
+
+Example:
+
+```text
+Product:
+Black T-Shirt
+
+Variant:
+XL
+
+Current:
+10
+
+Adjustment:
++20
+
+Reason:
+New shipment
+```
+
+Result:
+
+```text
+Previous: 10
+Added: 20
+New: 30
+```
+
+Create an inventory transaction:
+
+```text
+type: STOCK_ADDED
+quantity: 20
+reason: New shipment
+adminId: ...
+```
+
+---
+
+# 25. Inventory History
+
+Every stock change should be traceable.
+
+Example:
+
+```text
+Date       Type              Qty    Admin
+18 Sep     STOCK_ADDED       +20    Admin
+17 Sep     ORDER_PLACED       -2    System
+15 Sep     MANUAL_ADJUSTMENT  -1    Admin
+```
+
+This prevents unexplained inventory discrepancies.
+
+---
+
+# 26. Orders
+
+Route:
+
+```text
+/admin/orders
+```
+
+This should be one of the most powerful pages.
+
+Filters:
+
+```text
+All
+Pending
+Confirmed
+Processing
+Packed
+Shipped
+Out for Delivery
+Delivered
+Cancelled
+Returned
+Refunded
+```
+
+Additional filters:
+
+```text
+Date
+Payment status
+Delivery method
+Amount
+Customer
+```
+
+---
+
+# 27. Order Details
+
+Route:
+
+```text
+/admin/orders/[id]
+```
+
+Structure:
+
+```text
+Order #WL1024
+
+Customer
+────────────────
+
+John Mensah
+john@email.com
+024 XXX XXXX
+
+Items
+────────────────
+
+Black T-Shirt
+XL × 2
+GH₵300
+
+Brown Joggers
+L × 1
+GH₵180
+
+Payment
+────────────────
+Paystack
+Paid
+GH₵480
+
+Delivery
+────────────────
+Address
+Region
+City
+Phone
+
+Timeline
+────────────────
+Order placed
+Payment confirmed
+Processing
+Packed
+Shipped
+Delivered
+```
+
+---
+
+# 28. Order Status Flow
+
+The normal flow:
+
+```text
+PENDING
+   ↓
+CONFIRMED
+   ↓
+PROCESSING
+   ↓
+PACKED
+   ↓
+SHIPPED
+   ↓
+OUT_FOR_DELIVERY
+   ↓
+DELIVERED
+```
+
+Cancellation:
+
+```text
+PENDING
+   ↓
+CANCELLED
+```
+
+Returns:
+
+```text
+DELIVERED
+   ↓
+RETURN_REQUESTED
+   ↓
+RETURNED
+   ↓
+REFUNDED
+```
+
+The backend should prevent invalid transitions.
+
+For example:
+
+```text
+DELIVERED → PROCESSING
+```
+
+should not normally be allowed.
+
+---
+
+# 29. Order Cancellation
+
+When an order is cancelled:
+
+```text
+Cancel Order
+      ↓
+Check order status
+      ↓
+Check payment
+      ↓
+Refund if necessary
+      ↓
+Restore inventory
+      ↓
+Update order
+      ↓
+Create inventory transaction
+      ↓
+Notify customer
+```
+
+---
+
+# 30. Payment System
+
+Payment records should be separate from orders.
+
+Example:
+
+```text
+Payment
+
+Order:
+WL1024
+
+Provider:
+Paystack
+
+Reference:
+WL_1024_...
+
+Amount:
+480
+
+Status:
+SUCCESS
+
+Paid At:
+...
+```
+
+Payment statuses:
+
+```text
+PENDING
+PROCESSING
+SUCCESS
+FAILED
+REFUNDED
+```
+
+---
+
+# 31. Paystack Flow
+
+```text
+Customer Checkout
+      ↓
+Create Pending Order
+      ↓
+Initialize Paystack
+      ↓
+Customer Pays
+      ↓
+Paystack
+      ↓
+Webhook
+      ↓
+Verify Transaction
+      ↓
+Payment SUCCESS
+      ↓
+Update Order
+      ↓
+Deduct Inventory
+      ↓
+Send Confirmation
+```
+
+The webhook must be idempotent.
+
+If Paystack sends the same event twice:
+
+```text
+Do not create two orders.
+Do not deduct stock twice.
+Do not process payment twice.
+```
+
+---
+
+# 32. Customers
+
+Route:
+
+```text
+/admin/customers
+```
+
+Display:
+
+```text
+Customer
+Email
+Phone
+Orders
+Total Spent
+Last Order
+Status
+Joined
+```
+
+Search:
+
+```text
+Name
+Email
+Phone
+Order ID
+```
+
+---
+
+# 33. Customer Details
+
+```text
+Customer Profile
+
+John Mensah
+john@email.com
+024 XXX XXXX
+
+────────────────────
+
+Total Orders: 14
+Total Spent: GH₵4,820
+Average Order: GH₵344
+
+────────────────────
+
+Orders
+Addresses
+Reviews
+Activity
+```
+
+---
+
+# 34. Customer Order History
+
+Example:
+
+```text
+#WL1024
+GH₵350
+Delivered
+
+#WL0991
+GH₵180
+Delivered
+
+#WL0942
+GH₵420
+Cancelled
+```
+
+Clicking an order opens its details.
+
+---
+
+# 35. Customer Account Actions
+
+Admin can:
+
+```text
+View profile
+View orders
+View addresses
+View reviews
+Suspend account
+Reactivate account
+```
+
+Avoid permanently deleting customer records unless there is a proper data-retention strategy.
+
+---
+
+# 36. Reviews
+
+Route:
+
+```text
+/admin/reviews
+```
+
+Display:
+
+```text
+Product
+Customer
+Rating
+Review
+Status
+Date
+Actions
+```
+
+Statuses:
+
+```text
+PENDING
+APPROVED
+REJECTED
+```
+
+---
+
+# 37. Review Moderation Flow
+
+```text
+Customer submits review
+        ↓
+PENDING
+        ↓
+Admin reviews
+     ↙       ↘
+APPROVE     REJECT
+   ↓           ↓
+Published     Hidden
+```
+
+The review should only count toward product ratings after approval.
+
+---
+
+# 38. Product Rating Calculation
+
+Example:
+
+```text
+5 stars → 80 reviews
+4 stars → 20 reviews
+3 stars → 5 reviews
+2 stars → 2 reviews
+1 star  → 3 reviews
+```
+
+Calculate:
+
+```text
+Average Rating
+Rating Distribution
+Review Count
+```
+
+Do not manually store the average without maintaining consistency.
+
+---
+
+# 39. Discounts
+
+Route:
+
+```text
+/admin/discounts
+```
+
+Support:
+
+### Percentage
+
+```text
+20% OFF
+```
+
+### Fixed amount
+
+```text
+GH₵50 OFF
+```
+
+### Product-specific
+
+```text
+Black T-Shirt → 15% OFF
+```
+
+### Category-specific
+
+```text
+T-Shirts → 10% OFF
+```
+
+---
+
+# 40. Coupon System
+
+Example:
+
+```text
+Code:
+WELCOME20
+
+Type:
+Percentage
+
+Value:
+20%
+
+Minimum Order:
+GH₵200
+
+Maximum Discount:
+GH₵100
+
+Usage Limit:
+1,000
+
+Per Customer:
+1
+
+Start:
+18 Sep
+
+End:
+30 Sep
+
+Status:
+Active
+```
+
+---
+
+# 41. Coupon Validation
+
+At checkout:
+
+```text
+Customer enters coupon
+       ↓
+Backend validates
+       ↓
+Does coupon exist?
+       ↓
+Active?
+       ↓
+Not expired?
+       ↓
+Usage available?
+       ↓
+Minimum order met?
+       ↓
+Customer eligible?
+       ↓
+Apply discount
+```
+
+Validation must happen server-side.
+
+Never trust the discount amount sent by the browser.
+
+---
+
+# 42. Promotions
+
+Promotions are broader than coupons.
+
+Examples:
+
+```text
+Weekend Sale
+Back to School
+Christmas Sale
+New Collection
+Black Friday
+```
+
+A promotion can control:
+
+```text
+Banner
+Discount
+Start date
+End date
+Featured products
+Featured category
+Landing section
+```
+
+---
+
+# 43. Banner Management
+
+Admin should be able to create:
+
+```text
+Desktop Banner
+Mobile Banner
+Title
+Subtitle
+CTA
+Link
+Start Date
+End Date
+Status
+```
+
+Example:
+
+```text
+Title:
+NEW SEASON
+
+Subtitle:
+Elevate your everyday wardrobe.
+
+CTA:
+Shop Collection
+```
+
+---
+
+# 44. Analytics
+
+Route:
+
+```text
+/admin/analytics
+```
+
+This should be separate from the dashboard.
+
+Dashboard = quick overview.
+
+Analytics = deep business data.
+
+---
+
+# 45. Analytics Sections
+
+## Revenue
+
+```text
+Total Revenue
+Net Revenue
+Refunds
+Discounts
+Average Order Value
+```
+
+## Orders
+
+```text
+Total Orders
+Completed
+Cancelled
+Returned
+Pending
+```
+
+## Products
+
+```text
+Best Sellers
+Worst Sellers
+Most Viewed
+Low Stock
+Out of Stock
+```
+
+## Customers
+
+```text
+New Customers
+Returning Customers
+Average Spend
+Customer Lifetime Value
+```
+
+---
+
+# 46. Product Analytics
+
+Example:
+
+```text
+Oversized Black T-Shirt
+
+Views: 4,820
+Added to Cart: 820
+Purchases: 240
+
+Conversion:
+5.0%
+```
+
+This can later help identify products that receive attention but don't convert.
+
+---
+
+# 47. Notifications
+
+Route:
+
+```text
+/admin/notifications
+```
+
+Admin notifications:
+
+```text
+New Order
+Payment Received
+Low Stock
+Out of Stock
+New Customer
+New Review
+Return Request
+Failed Payment
+```
+
+Example:
+
+```text
+New Order
+
+Order #WL1024
+GH₵350
+
+2 minutes ago
+```
+
+Clicking the notification should take the admin to the relevant resource.
+
+---
+
+# 48. Notification Architecture
+
+Notification:
+
+```text
+{
+  type,
+  title,
+  message,
+  recipient,
+  entityType,
+  entityId,
+  read,
+  createdAt
+}
+```
+
+Example:
+
+```text
+entityType: "ORDER"
+entityId: "..."
+```
+
+Then clicking it:
+
+```text
+Notification
+     ↓
+Order ID
+     ↓
+/admin/orders/[id]
+```
+
+---
+
+# 49. Settings
+
+Route:
+
+```text
+/admin/settings
+```
+
+Organize settings into:
+
+```text
+Store
+Payments
+Shipping
+Notifications
+Email
+Security
+Users
+Appearance
+```
+
+---
+
+# 50. Store Settings
+
+```text
+Store Name
+Logo
+Email
+Phone
+Address
+Currency
+Timezone
+Social Links
+```
+
+---
+
+# 51. Payment Settings
+
+Display/configure:
+
+```text
+Paystack
+Payment methods
+Currency
+Test/Live mode
+```
+
+Secret keys should **not** be exposed in frontend settings pages.
+
+Environment secrets should remain server-side.
+
+---
+
+# 52. Shipping Settings
+
+Configure:
+
+```text
+Delivery methods
+Delivery fees
+Regions
+Free delivery threshold
+Pickup
+Delivery zones
+```
+
+Example:
+
+```text
+Accra
+GH₵30
+
+Tema
+GH₵35
+
+Kumasi
+GH₵50
+```
+
+This should eventually become database-driven rather than hard-coded.
+
+---
+
+# 53. Admin Users
+
+Settings should eventually include:
+
+```text
+Admin Users
+Roles
+Permissions
+Activity
+```
+
+Even if there is only one admin initially, build the architecture so multiple admins can be supported later.
+
+---
+
+# 54. Role-Based Permissions
+
+Instead of every admin having unlimited access, support permissions.
+
+Example:
+
+```text
+SUPER_ADMIN
+ADMIN
+MANAGER
+STAFF
+```
+
+Permissions:
+
+```text
+products.read
+products.create
+products.update
+products.delete
+
+orders.read
+orders.update
+
+customers.read
+
+inventory.read
+inventory.update
+
+analytics.read
+settings.update
+```
+
+---
+
+# 55. Audit Logs
+
+For an enterprise-level admin panel, important actions should be logged.
+
+Example:
+
+```text
+18 Sep 2026
+Mohammed Fareed
+Updated product
+Oversized Black T-Shirt
+
+18 Sep 2026
+Mohammed Fareed
+Changed order #WL1024
+Processing → Packed
+```
+
+Log:
+
+```text
+userId
+action
+entityType
+entityId
+before
+after
+IP if appropriate
+timestamp
+```
+
+This becomes extremely useful when something goes wrong.
+
+---
+
+# 56. Database Architecture
+
+Recommended collections:
+
+```text
+users
+products
+categories
+orders
+payments
+reviews
+carts
+wishlists
+coupons
+promotions
+banners
+addresses
+notifications
+inventoryTransactions
+auditLogs
+settings
+```
+
+---
+
+# 57. Product Schema Concept
+
+```ts
+Product {
+  name: string
+  slug: string
+  description: string
+
+  categoryId: ObjectId
+
+  images: [
+    {
+      url: string
+      publicId: string
+      alt: string
+      position: number
+    }
+  ]
+
+  variants: [
+    {
+      sku: string
+      size: string
+      color: string
+      price: number
+      compareAtPrice?: number
+      costPrice?: number
+      stock: number
+      reserved: number
+      image?: string
+      status: string
+    }
+  ]
+
+  tags: string[]
+
+  status: string
+
+  featured: boolean
+
+  salesCount: number
+
+  createdAt: Date
+  updatedAt: Date
+}
+```
+
+---
+
+# 58. Order Schema Concept
+
+```ts
+Order {
+  orderNumber: string
+
+  customerId?: ObjectId
+
+  customer: {
+    name: string
+    email: string
+    phone: string
+  }
+
+  items: [
+    {
+      productId: ObjectId
+      variantId: string
+      name: string
+      size: string
+      color: string
+      sku: string
+      quantity: number
+      price: number
+      subtotal: number
+    }
+  ]
+
+  subtotal: number
+  discount: number
+  deliveryFee: number
+  total: number
+
+  paymentStatus: string
+  orderStatus: string
+
+  delivery: {
+    method: string
+    address: string
+    city: string
+    region: string
+    landmark?: string
+  }
+
+  createdAt: Date
+  updatedAt: Date
+}
+```
+
+---
+
+# 59. Important Rule: Snapshot Order Data
+
+When someone purchases:
+
+```text
+Product Name
+Price
+Size
+Color
+SKU
+```
+
+should be copied into the order.
+
+Don't depend entirely on the current Product document.
+
+Why?
+
+Suppose:
+
+```text
+Today:
+T-Shirt = GH₵150
+```
+
+Customer buys it.
+
+Tomorrow:
+
+```text
+T-Shirt = GH₵200
+```
+
+The old order must still show:
+
+```text
+GH₵150
+```
+
+Therefore orders need historical snapshots.
+
+---
+
+# 60. API Architecture
+
+Organize APIs around resources.
+
+```text
+/api/admin/products
+/api/admin/products/[id]
+
+/api/admin/categories
+/api/admin/categories/[id]
+
+/api/admin/inventory
+/api/admin/inventory/[id]
+
+/api/admin/orders
+/api/admin/orders/[id]
+
+/api/admin/customers
+/api/admin/customers/[id]
+
+/api/admin/reviews
+/api/admin/coupons
+/api/admin/promotions
+/api/admin/analytics
+/api/admin/notifications
+```
+
+---
+
+# 61. Server-Side Architecture
+
+A good structure:
+
+```text
+src/
+│
+├── app/
+│   ├── (store)/
+│   ├── admin/
+│   └── api/
+│
+├── components/
+│   ├── ui/
+│   ├── storefront/
+│   └── admin/
+│
+├── lib/
+│   ├── db/
+│   ├── auth/
+│   ├── paystack/
+│   ├── cloudinary/
+│   ├── email/
+│   └── permissions/
+│
+├── models/
+│
+├── services/
+│   ├── product.service.ts
+│   ├── order.service.ts
+│   ├── inventory.service.ts
+│   ├── payment.service.ts
+│   └── customer.service.ts
+│
+├── validations/
+│
+├── types/
+│
+└── utils/
+```
+
+---
+
+# 62. Service Layer
+
+Don't put all business logic directly inside route handlers.
+
+Bad:
+
+```text
+API Route
+ ├── validate
+ ├── database
+ ├── payment
+ ├── inventory
+ ├── email
+ └── response
+```
+
+Better:
+
+```text
+API Route
+    ↓
+Validation
+    ↓
+Service
+    ↓
+Database / External Service
+```
+
+Example:
+
+```text
+POST /api/admin/products
+          ↓
+productSchema
+          ↓
+productService.create()
+          ↓
+MongoDB
+```
+
+---
+
+# 63. Validation
+
+Use Zod.
+
+Example:
+
+```ts
+const productSchema = z.object({
+  name: z.string().min(2),
+  description: z.string().min(10),
+  categoryId: z.string(),
+  variants: z.array(...)
+});
+```
+
+Validation should exist on the server even if the frontend validates too.
+
+---
+
+# 64. Error Handling
+
+Create consistent API errors.
+
+Example:
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "INSUFFICIENT_STOCK",
+    "message": "Only 2 units are available."
+  }
+}
+```
+
+Useful error codes:
+
+```text
+UNAUTHORIZED
+FORBIDDEN
+NOT_FOUND
+VALIDATION_ERROR
+INSUFFICIENT_STOCK
+PAYMENT_FAILED
+INVALID_COUPON
+CONFLICT
+SERVER_ERROR
+```
+
+---
+
+# 65. Complete Order Example
+
+Customer purchases:
+
+```text
+Black T-Shirt
+XL
+× 2
+GH₵150 each
+```
+
+Cart:
+
+```text
+Subtotal = GH₵300
+Delivery = GH₵30
+Total = GH₵330
+```
+
+Checkout:
+
+```text
+Customer information
++
+Delivery information
++
+Payment
+```
+
+Backend:
+
+```text
+Validate cart
+ ↓
+Validate stock
+ ↓
+Validate prices
+ ↓
+Validate coupon
+ ↓
+Calculate total
+ ↓
+Create pending order
+ ↓
+Initialize Paystack
+```
+
+After successful payment:
+
+```text
+Payment verified
+ ↓
+Order = CONFIRMED
+ ↓
+Stock -2
+ ↓
+Inventory transaction created
+ ↓
+Notification created
+ ↓
+Customer confirmation
+```
+
+---
+
+# 66. Admin Order Example
+
+Admin receives:
+
+```text
+NEW ORDER
+
+#WL1024
+
+Black T-Shirt
+XL × 2
+
+Brown Jogger
+L × 1
+
+Total:
+GH₵480
+
+Payment:
+PAID
+```
+
+Admin clicks:
+
+```text
+Confirm Order
+```
+
+Then:
+
+```text
+PENDING
+ ↓
+CONFIRMED
+```
+
+Then:
+
+```text
+Processing
+ ↓
+Packed
+ ↓
+Shipped
+ ↓
+Out for Delivery
+ ↓
+Delivered
+```
+
+Customer sees the same status progression on their account.
+
+---
+
+# 67. Storefront ↔ Admin Relationship
+
+This is important.
+
+Admin:
+
+```text
+Creates Product
+```
+
+↓
+
+MongoDB
+
+↓
+
+Storefront:
+
+```text
+Product appears
+```
+
+Customer:
+
+```text
+Purchases Product
+```
+
+↓
+
+Order created
+
+↓
+
+Admin:
+
+```text
+Sees Order
+```
+
+↓
+
+Inventory:
+
+```text
+Stock decreases
+```
+
+↓
+
+Customer:
+
+```text
+Sees updated order status
+```
+
+This is the core system loop.
+
+---
+
+# 68. Implementation Order
+
+Don't build everything simultaneously.
+
+Build in this exact order.
+
+## Phase 1 — Foundation
+
+```text
+1. Next.js setup
+2. TypeScript
+3. Tailwind
+4. shadcn/ui
+5. MongoDB connection
+6. Mongoose
+7. Environment variables
+8. Git/GitHub
+9. Base admin layout
+10. Error handling
+```
+
+---
+
+# 69. Phase 2 — Authentication
+
+```text
+1. User model
+2. Admin role
+3. Login
+4. Logout
+5. Session
+6. Protected routes
+7. Middleware
+8. Authorization
+9. Forgot password
+10. Reset password
+```
+
+Do this before building sensitive admin functionality.
+
+---
+
+# 70. Phase 3 — Product System
+
+```text
+1. Product model
+2. Category model
+3. Product CRUD API
+4. Category CRUD API
+5. Product list
+6. Product form
+7. Image upload
+8. Variant management
+9. Product publishing
+10. Product archive
+```
+
+Then connect products to the customer storefront.
+
+---
+
+# 71. Phase 4 — Inventory
+
+```text
+1. Inventory fields
+2. Inventory transactions
+3. Stock adjustment
+4. Low-stock detection
+5. Out-of-stock detection
+6. Inventory table
+7. Inventory history
+8. Stock validation
+```
+
+---
+
+# 72. Phase 5 — Cart
+
+```text
+1. Product selection
+2. Variant selection
+3. Add to cart
+4. Update quantity
+5. Remove item
+6. Stock validation
+7. Guest cart
+8. Customer cart
+9. Cart merge
+```
+
+---
+
+# 73. Phase 6 — Checkout
+
+```text
+1. Customer information
+2. Address
+3. Delivery
+4. Coupon
+5. Order summary
+6. Server-side calculation
+7. Create pending order
+```
+
+---
+
+# 74. Phase 7 — Payments
+
+```text
+1. Paystack integration
+2. Payment initialization
+3. Callback
+4. Webhook
+5. Payment verification
+6. Idempotency
+7. Payment status
+8. Failed payments
+9. Refund architecture
+```
+
+---
+
+# 75. Phase 8 — Orders
+
+```text
+1. Order creation
+2. Order list
+3. Order details
+4. Status updates
+5. Order timeline
+6. Cancellation
+7. Inventory synchronization
+8. Customer order tracking
+```
+
+---
+
+# 76. Phase 9 — Customers
+
+```text
+1. Customer list
+2. Search
+3. Filtering
+4. Customer details
+5. Order history
+6. Account status
+```
+
+---
+
+# 77. Phase 10 — Reviews
+
+```text
+1. Review submission
+2. Purchase verification
+3. Moderation
+4. Approval
+5. Rejection
+6. Product rating calculation
+```
+
+---
+
+# 78. Phase 11 — Marketing
+
+```text
+1. Coupons
+2. Discounts
+3. Promotions
+4. Banners
+5. Featured products
+```
+
+---
+
+# 79. Phase 12 — Analytics
+
+Start with:
+
+```text
+Revenue
+Orders
+Customers
+Products
+Average Order Value
+Top Products
+```
+
+Then expand into deeper analytics.
+
+---
+
+# 80. Phase 13 — Notifications
+
+```text
+1. Notification model
+2. Admin notifications
+3. Customer notifications
+4. Read/unread
+5. Notification routing
+```
+
+---
+
+# 81. Phase 14 — Settings
+
+```text
+1. Store settings
+2. Delivery settings
+3. Payment settings
+4. Notification settings
+5. Admin users
+6. Permissions
+```
+
+---
+
+# 82. Phase 15 — Audit Logs
+
+Implement after the main modules are stable.
+
+Track:
+
+```text
+Product changes
+Order changes
+Inventory changes
+Customer status changes
+Settings changes
+Admin actions
+```
+
+---
+
+# 83. Phase 16 — Testing
+
+Test each module independently.
+
+Then test the entire system.
+
+### Critical end-to-end test
+
+```text
+Admin creates product
+       ↓
+Product appears on storefront
+       ↓
+Customer selects variant
+       ↓
+Customer adds to cart
+       ↓
+Customer checks out
+       ↓
+Paystack payment
+       ↓
+Payment verified
+       ↓
+Order created
+       ↓
+Inventory decreases
+       ↓
+Admin receives notification
+       ↓
+Admin processes order
+       ↓
+Customer sees status
+       ↓
+Order delivered
+       ↓
+Customer reviews product
+```
+
+---
+
+# 84. Security Checklist
+
+Before production:
+
+```text
+✓ Admin authentication
+✓ Server-side authorization
+✓ Password hashing
+✓ Secure sessions
+✓ API authorization
+✓ Input validation
+✓ Rate limiting
+✓ CSRF considerations
+✓ Webhook verification
+✓ Environment secrets
+✓ MongoDB access restrictions
+✓ Secure image uploads
+✓ File type validation
+✓ Audit logging
+✓ No secrets in client bundle
+```
+
+---
+
+# 85. Performance Checklist
+
+```text
+✓ Database indexes
+✓ Pagination
+✓ Efficient MongoDB queries
+✓ Image optimization
+✓ Cloudinary transformations
+✓ Server Components where appropriate
+✓ Caching
+✓ Lazy loading
+✓ Optimistic UI where appropriate
+✓ Avoid unnecessary client components
+```
+
+---
+
+# 86. Database Indexes
+
+Important indexes will likely include:
+
+```text
+Product:
+slug
+categoryId
+status
+variants.sku
+
+Order:
+orderNumber
+customerId
+paymentStatus
+orderStatus
+createdAt
+
+User:
+email
+role
+
+Review:
+productId
+customerId
+status
+
+Coupon:
+code
+status
+```
+
+This becomes increasingly important as the store grows.
+
+---
+
+# 87. Mobile Admin
+
+The admin panel should not simply shrink the desktop design.
+
+On mobile:
+
+```text
+Desktop Sidebar
+      ↓
+Mobile Drawer
+```
+
+Tables should become:
+
+```text
+Desktop:
+Full table
+
+Mobile:
+Card/list representation
+```
+
+Important actions should remain easy to reach.
+
+---
+
+# 88. Final Admin Navigation
+
+The completed admin panel should ultimately contain:
+
+```text
+ADMIN
+│
+├── Dashboard
+│
+├── Catalog
+│   ├── Products
+│   ├── Categories
+│   └── Inventory
+│
+├── Orders
+│
+├── Customers
+│
+├── Reviews
+│
+├── Marketing
+│   ├── Discounts
+│   ├── Coupons
+│   ├── Promotions
+│   └── Banners
+│
+├── Analytics
+│
+├── Notifications
+│
+└── Settings
+    ├── Store
+    ├── Payments
+    ├── Shipping
+    ├── Notifications
+    ├── Admin Users
+    ├── Roles & Permissions
+    └── Security
+```
+
+# 89. The Golden Rule for the Project
+
+The admin panel should **never be treated as just a collection of UI screens**.
+
+Every screen needs this chain:
+
+```text
+UI
+ ↓
+Validation
+ ↓
+Server Action / API
+ ↓
+Authorization
+ ↓
+Business Logic
+ ↓
+Database / External Service
+ ↓
+Response
+ ↓
+UI State Update
+ ↓
+Notification / Audit Log
+```
+
+For example:
+
+```text
+[Update Stock]
+      ↓
+Validate quantity
+      ↓
+Check admin permission
+      ↓
+inventoryService.adjustStock()
+      ↓
+MongoDB transaction
+      ↓
+Create inventory transaction
+      ↓
+Check low-stock threshold
+      ↓
+Create notification if needed
+      ↓
+Return updated stock
+      ↓
+Update admin UI
+```
+
+**That is the approach I would use to make the Wearlo admin panel genuinely enterprise-level rather than just making it look enterprise-level.**
