@@ -28,9 +28,12 @@ function LoginForm() {
         return;
       }
 
-      // Successful login
-      router.push(returnUrl);
-      router.refresh();
+      // Successful login: redirect admins to /admin or use returnUrl
+      if (res.data?.role === "ADMIN" && (returnUrl === "/account" || !searchParams.get("from"))) {
+        window.location.href = "/admin";
+      } else {
+        window.location.href = returnUrl;
+      }
     });
   };
 
@@ -131,6 +134,16 @@ function LoginForm() {
               Create an Account
             </Link>
           </p>
+
+          <div className="pt-4 border-t border-neutral-800 text-center">
+            <Link
+              href="/admin/login"
+              className="text-xs text-neutral-400 hover:text-amber-400 font-medium inline-flex items-center gap-1.5 transition-colors"
+            >
+              <span>Looking for Store Admin Portal? Sign in here</span>
+              <span>→</span>
+            </Link>
+          </div>
         </div>
       </div>
     );
