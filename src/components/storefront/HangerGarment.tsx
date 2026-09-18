@@ -176,15 +176,73 @@ export function HangerGarment({
         </defs>
 
         {/* ========================================================
-            1. CHROME HOOK
+            1. INTERIOR BACK COLLAR & WOVEN LABEL
+            ======================================================== */}
+        <g id="inside-collar">
+          {/* Interior back neck fabric with solid base */}
+          <path
+            d="M116 70 C116 70 130 58 150 58 C170 58 184 70 184 70 C184 78 170 88 150 88 C130 88 116 78 116 70 Z"
+            fill={c.collarInner}
+          />
+          <path
+            d="M116 70 C116 70 130 58 150 58 C170 58 184 70 184 70 C184 78 170 88 150 88 C130 88 116 78 116 70 Z"
+            fill={`url(#collarShadow-${uid})`}
+          />
+          {/* Minimalist White Size/Brand Tag */}
+          <rect
+            x="146"
+            y="65"
+            width="8"
+            height="14"
+            rx="1.5"
+            fill={c.tagColor}
+            opacity="0.95"
+          />
+        </g>
+
+        {/* ========================================================
+            2. WOODEN HANGER (Inside shirt: only hook & apex emerge)
+            ======================================================== */}
+        <g id="hanger-wood">
+          {/* Contoured Teak Wooden Apex entering the collar */}
+          <path
+            d="M150 44
+               C141 47 127 56 112 68
+               L106 74
+               C124 64 138 58 150 58
+               C162 58 176 64 194 74
+               L188 68
+               C173 56 159 47 150 44 Z"
+            fill="#b45309"
+          />
+          <path
+            d="M150 44
+               C141 47 127 56 112 68
+               L106 74
+               C124 64 138 58 150 58
+               C162 58 176 64 194 74
+               L188 68
+               C173 56 159 47 150 44 Z"
+            fill={`url(#woodGrad-${uid})`}
+            filter="drop-shadow(0 2px 3px rgba(0,0,0,0.35))"
+          />
+          {/* Teak Wood Hook Mount Cap */}
+          <path
+            d="M144 44 C144 40 156 40 156 44 L154 50 C154 52 146 52 146 50 Z"
+            fill={`url(#woodGrad-${uid})`}
+          />
+        </g>
+
+        {/* ========================================================
+            3. CHROME HOOK
             ======================================================== */}
         <g id="hanger-hook">
           {/* Swivel Mount Ring */}
-          <ellipse cx="150" cy="50" rx="4" ry="2.2" fill="#64748b" />
-          <ellipse cx="150" cy="50" rx="4" ry="2.2" fill={`url(#hookGrad-${uid})`} />
+          <ellipse cx="150" cy="45" rx="4.5" ry="2.5" fill="#64748b" />
+          <ellipse cx="150" cy="45" rx="4.5" ry="2.5" fill={`url(#hookGrad-${uid})`} />
           {/* Curved Chrome Hook Stem & Loop */}
           <path
-            d="M150 49 C150 40 149 29 148 21 C147 11 154 4 164 4 C174 4 180 12 179 22 C178 28 172 33 165 35"
+            d="M150 44 C150 35 149 25 148 18 C147 8 154 2 164 2 C174 2 180 10 179 20 C178 26 172 31 165 33"
             stroke={`url(#hookGrad-${uid})`}
             strokeWidth="3.8"
             strokeLinecap="round"
@@ -193,53 +251,13 @@ export function HangerGarment({
         </g>
 
         {/* ========================================================
-            2. NATURAL WOODEN HANGER SHOULDERS
-            ======================================================== */}
-        <g id="hanger-wood">
-          {/* Contoured Teak Wooden Shoulders with solid opaque base */}
-          <path
-            d="M150 48 C135 52 110 59 72 73 C66 75 62 80 64 84 C66 88 71 88 76 86 C115 73 138 67 150 67 C162 67 185 73 224 86 C229 88 234 88 236 84 C238 80 234 75 228 73 C190 59 165 52 150 48 Z"
-            fill="#b45309"
-          />
-          <path
-            d="M150 48 C135 52 110 59 72 73 C66 75 62 80 64 84 C66 88 71 88 76 86 C115 73 138 67 150 67 C162 67 185 73 224 86 C229 88 234 88 236 84 C238 80 234 75 228 73 C190 59 165 52 150 48 Z"
-            fill={`url(#woodGrad-${uid})`}
-            filter="drop-shadow(0 2px 4px rgba(0,0,0,0.35))"
-          />
-          {/* Teak Wood Hook Mount Cap */}
-          <path
-            d="M144 48 C144 44 156 44 156 48 L154 54 C154 56 146 56 146 54 Z"
-            fill={`url(#woodGrad-${uid})`}
-          />
-        </g>
-
-        {/* ========================================================
-            3. INTERIOR BACK COLLAR & WOVEN LABEL
-            ======================================================== */}
-        <g id="inside-collar">
-          {/* Interior back neck fabric with solid base */}
-          <ellipse cx="150" cy="74" rx="28" ry="12" fill={c.collarInner} />
-          <ellipse cx="150" cy="74" rx="28" ry="12" fill={`url(#collarShadow-${uid})`} />
-          {/* Minimalist White Size/Brand Tag */}
-          <rect
-            x="146"
-            y="72"
-            width="8"
-            height="13"
-            rx="1.5"
-            fill={c.tagColor}
-            opacity="0.9"
-          />
-        </g>
-
-        {/* ========================================================
-            4. T-SHIRT BODY & DROPPED BOX SLEEVES
+            4. T-SHIRT BODY & DROPPED BOX SLEEVES (Over the hanger)
             ======================================================== */}
         <g id="tshirt-main">
           {/* Solid 100% Opaque Base Layer to prevent background bleed */}
           <path
-            d="M122 71
-               C112 73 94 79 72 89
+            d="M116 70
+               C106 72 90 78 70 88
                L22 136
                C18 140 21 148 27 150
                L58 160
@@ -254,17 +272,17 @@ export function HangerGarment({
                C233 159 238 161 242 160
                L273 150
                C279 148 282 140 278 136
-               L228 89
-               C206 79 188 73 178 71
-               C176 83 164 91 150 91
-               C136 91 124 83 122 71 Z"
+               L230 88
+               C210 78 194 72 184 70
+               C180 84 167 93 150 93
+               C133 93 120 84 116 70 Z"
             fill={c.body}
           />
 
           {/* Rich Fabric Drape Gradient */}
           <path
-            d="M122 71
-               C112 73 94 79 72 89
+            d="M116 70
+               C106 72 90 78 70 88
                L22 136
                C18 140 21 148 27 150
                L58 160
@@ -279,10 +297,10 @@ export function HangerGarment({
                C233 159 238 161 242 160
                L273 150
                C279 148 282 140 278 136
-               L228 89
-               C206 79 188 73 178 71
-               C176 83 164 91 150 91
-               C136 91 124 83 122 71 Z"
+               L230 88
+               C210 78 194 72 184 70
+               C180 84 167 93 150 93
+               C133 93 120 84 116 70 Z"
             fill={`url(#bodyGrad-${uid})`}
             stroke="rgba(0,0,0,0.12)"
             strokeWidth="0.8"
@@ -290,8 +308,8 @@ export function HangerGarment({
 
           {/* Ambient Lighting & Torso Gradient Overlay */}
           <path
-            d="M122 71
-               C112 73 94 79 72 89
+            d="M116 70
+               C106 72 90 78 70 88
                L22 136
                C18 140 21 148 27 150
                L58 160
@@ -306,10 +324,10 @@ export function HangerGarment({
                C233 159 238 161 242 160
                L273 150
                C279 148 282 140 278 136
-               L228 89
-               C206 79 188 73 178 71
-               C176 83 164 91 150 91
-               C136 91 124 83 122 71 Z"
+               L230 88
+               C210 78 194 72 184 70
+               C180 84 167 93 150 93
+               C133 93 120 84 116 70 Z"
             fill={`url(#torsoOverlay-${uid})`}
           />
 
@@ -338,7 +356,7 @@ export function HangerGarment({
 
           {/* Left Sleeve Crease */}
           <path
-            d="M72 89 C64 105 52 125 45 145"
+            d="M70 88 C62 105 50 125 45 145"
             stroke={c.foldColor}
             strokeWidth="1.8"
             strokeOpacity="0.3"
@@ -348,7 +366,7 @@ export function HangerGarment({
 
           {/* Right Sleeve Crease */}
           <path
-            d="M228 89 C236 105 248 125 255 145"
+            d="M230 88 C238 105 250 125 255 145"
             stroke={c.foldColor}
             strokeWidth="1.8"
             strokeOpacity="0.3"
@@ -380,15 +398,15 @@ export function HangerGarment({
               6. THICK RIBBED CREWNECK COLLAR
               ======================================================== */}
           <path
-            d="M122 71
-               C126 84 137 91 150 91
-               C163 91 174 84 178 71
-               C174 77 163 83 150 83
-               C137 83 126 77 122 71 Z"
+            d="M116 70
+               C120 84 133 93 150 93
+               C167 93 180 84 184 70
+               C179 78 166 85 150 85
+               C134 85 121 78 116 70 Z"
             fill={c.collarColor}
             stroke={c.foldColor}
             strokeWidth="0.8"
-            filter="drop-shadow(0 1px 2px rgba(0,0,0,0.15))"
+            filter="drop-shadow(0 2px 3px rgba(0,0,0,0.25))"
           />
         </g>
       </svg>
