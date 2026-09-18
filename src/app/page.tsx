@@ -4,35 +4,26 @@ import { CartDrawer } from "@/components/storefront/CartDrawer";
 import { CartProvider } from "@/context/CartContext";
 import { InteractiveStage } from "@/components/storefront/InteractiveStage";
 import { BrandLogo } from "@/components/ui/BrandLogo";
-import { ShieldCheck, Truck, Sparkles, ArrowRight } from "lucide-react";
+import { ShieldCheck, Truck, Sparkles, ArrowRight, Shirt, Image as ImageIcon } from "lucide-react";
+import { connectDB } from "@/lib/db";
+import { Category } from "@/models/Category";
 
-export default function HomePage() {
-  const categories = [
-    {
-      name: "T-Shirts",
-      slug: "t-shirts",
-      image: "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800",
-      items: "24 Styles",
-    },
-    {
-      name: "Hoodies & Fleeces",
-      slug: "hoodies",
-      image: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=800",
-      items: "18 Styles",
-    },
-    {
-      name: "Joggers & Bottoms",
-      slug: "joggers",
-      image: "https://images.unsplash.com/photo-1552902865-b72c031ac5ea?w=800",
-      items: "12 Styles",
-    },
-    {
-      name: "Trousers & Chinos",
-      slug: "trousers",
-      image: "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=800",
-      items: "10 Styles",
-    },
-  ];
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  await connectDB();
+  const rawCategories = await Category.find({ isActive: true })
+    .sort({ createdAt: 1 })
+    .lean();
+
+  // Serialize to plain objects (strip mongoose internals)
+  const categories = rawCategories.map((cat: any) => ({
+    _id: String(cat._id),
+    name: cat.name as string,
+    slug: cat.slug as string,
+    description: (cat.description ?? "") as string,
+    image: (cat.image ?? "") as string,
+  }));
 
   return (
     <CartProvider>
@@ -42,7 +33,7 @@ export default function HomePage() {
         {/* Hero: Interactive Garment Showcase Stage matching mockups */}
         <InteractiveStage />
 
-        {/* Featured Categories */}
+        {/* Live Categories from DB */}
         <section className="py-16 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 w-full">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
             <div>
@@ -62,31 +53,49 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-            {categories.map((cat) => (
-              <Link
-                key={cat.slug}
-                href={`/category/${cat.slug}`}
-                className="group relative h-64 md:h-80 rounded-2xl overflow-hidden border border-neutral-850 flex flex-col justify-end p-5 transition-transform hover:-translate-y-1 shadow-lg"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={cat.image}
-                  alt={cat.name}
-                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 brightness-75 group-hover:brightness-90"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
-                <div className="relative z-10">
-                  <span className="text-[10px] uppercase font-bold tracking-wider text-amber-400">
-                    {cat.items}
-                  </span>
-                  <h3 className="text-base md:text-lg font-bold text-white mt-0.5">
-                    {cat.name}
-                  </h3>
-                </div>
-              </Link>
-            ))}
-          </div>
+          {categories.length === 0 ? (
+            <div className="py-20 text-center space-y-3 rounded-2xl border border-neutral-800 bg-neutral-900/40">
+              <Shirt className="w-12 h-12 text-neutral-700 mx-auto" />
+              <h3 className="text-base font-bold text-white">No collections yet</h3>
+              <p className="text-xs text-neutral-400">
+                Check back soon — new drops are on the way.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+              {categories.map((cat) => (
+                <Link
+                  key={cat._id}
+                  href={`/category/${cat.slug}`}
+                  className="group relative h-64 md:h-80 rounded-2xl overflow-hidden border border-neutral-800 flex flex-col justify-end p-5 transition-transform hover:-translate-y-1 shadow-lg"
+                >
+                  {cat.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={cat.image}
+                      alt={cat.name}
+                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 brightness-75 group-hover:brightness-90"
+                    />
+                  ) : (
+                    <div className="absolute inset-0 flex items-center justify-center bg-neutral-900">
+                      <ImageIcon className="w-10 h-10 text-neutral-700" />
+                    </div>
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+                  <div className="relative z-10">
+                    <h3 className="text-base md:text-lg font-bold text-white mt-0.5">
+                      {cat.name}
+                    </h3>
+                    {cat.description && (
+                      <p className="text-[10px] text-white/70 mt-1 line-clamp-1">
+                        {cat.description}
+                      </p>
+                    )}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Value Propositions */}
@@ -99,7 +108,7 @@ export default function HomePage() {
               <div>
                 <h4 className="text-sm font-bold text-white">Nationwide Ghana Delivery</h4>
                 <p className="text-xs text-neutral-400 mt-1">
-                  Prompt courier fulfillment across Accra, Tema, Kumasi, Takoradi & Tamale.
+                  Prompt courier fulfillment across Accra, Tema, Kumasi, Takoradi &amp; Tamale.
                 </p>
               </div>
             </div>

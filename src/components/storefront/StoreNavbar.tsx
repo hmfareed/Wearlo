@@ -43,7 +43,7 @@ export function StoreNavbar() {
             >
               <Menu className="w-6 h-6" />
             </button>
-            <BrandLogo href="/" size="md" />
+            <BrandLogo href="/" size="md" priority />
           </div>
 
           {/* Center: Desktop Pill Navigation */}

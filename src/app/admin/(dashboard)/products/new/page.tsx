@@ -24,6 +24,9 @@ interface VariantRow {
   stock: number;
 }
 
+// Standard clothing sizes shown as quick-add chips and in the size dropdown
+const STANDARD_SIZES = ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL"];
+
 export default function NewProductPage() {
   const router = useRouter();
 
@@ -110,6 +113,24 @@ export default function NewProductPage() {
         size: "L",
         color: "Jet Black",
         price: 150,
+        stock: 10,
+      },
+    ]);
+  };
+
+  // Quick-add: create a variant row pre-filled with the clicked size
+  const addVariantForSize = (size: string) => {
+    const lastVariant = variants[variants.length - 1];
+    const newId = Date.now().toString();
+    setVariants((prev) => [
+      ...prev,
+      {
+        id: newId,
+        sku: `WL-${size}-${Date.now().toString().slice(-4)}`,
+        size,
+        color: lastVariant?.color || "Jet Black",
+        price: lastVariant?.price ?? 150,
+        compareAtPrice: lastVariant?.compareAtPrice,
         stock: 10,
       },
     ]);
@@ -358,6 +379,23 @@ export default function NewProductPage() {
             </button>
           </div>
 
+          {/* Quick-add size chips */}
+          <div className="flex flex-wrap items-center gap-2 pb-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+              Quick-add size:
+            </span>
+            {STANDARD_SIZES.map((sz) => (
+              <button
+                key={sz}
+                type="button"
+                onClick={() => addVariantForSize(sz)}
+                className="px-2.5 py-1 rounded-lg bg-neutral-800 hover:bg-amber-500 hover:text-neutral-950 text-neutral-300 text-[11px] font-bold transition-all cursor-pointer border border-neutral-700 hover:border-amber-500"
+              >
+                {sz}
+              </button>
+            ))}
+          </div>
+
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
@@ -398,16 +436,34 @@ export default function NewProductPage() {
                       />
                     </td>
                     <td className="py-2.5 pr-2">
-                      <input
-                        type="text"
-                        required
-                        value={v.size}
-                        onChange={(e) =>
-                          updateVariantRow(v.id, "size", e.target.value.toUpperCase())
-                        }
-                        placeholder="XL"
-                        className="w-20 bg-neutral-950 border border-neutral-800 rounded-lg px-2.5 py-1.5 text-xs text-white text-center font-bold"
-                      />
+                      {/* Size: dropdown of standard sizes + custom fallback */}
+                      {STANDARD_SIZES.includes(v.size) || v.size === "" ? (
+                        <select
+                          required
+                          value={STANDARD_SIZES.includes(v.size) ? v.size : "CUSTOM"}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            updateVariantRow(v.id, "size", val === "CUSTOM" ? "" : val);
+                          }}
+                          className="w-24 bg-neutral-950 border border-neutral-800 rounded-lg px-2 py-1.5 text-xs text-white font-bold focus:outline-none focus:border-amber-500"
+                        >
+                          {STANDARD_SIZES.map((sz) => (
+                            <option key={sz} value={sz}>{sz}</option>
+                          ))}
+                          <option value="CUSTOM">Custom…</option>
+                        </select>
+                      ) : (
+                        <input
+                          type="text"
+                          required
+                          value={v.size}
+                          onChange={(e) =>
+                            updateVariantRow(v.id, "size", e.target.value.toUpperCase())
+                          }
+                          placeholder="e.g. 34, 36"
+                          className="w-24 bg-neutral-950 border border-neutral-800 rounded-lg px-2.5 py-1.5 text-xs text-white text-center font-bold focus:outline-none focus:border-amber-500"
+                        />
+                      )}
                     </td>
                     <td className="py-2.5 pr-2">
                       <input

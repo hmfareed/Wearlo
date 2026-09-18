@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+import { useAdminTheme } from "./AdminThemeProvider";
 import {
   LayoutDashboard,
   Shirt,
@@ -51,6 +52,7 @@ export function AdminSidebar({
   unreadNotificationsCount = 0,
 }: AdminSidebarProps) {
   const pathname = usePathname();
+  const { theme } = useAdminTheme();
 
   // Navigation Items Structure matching Reference UI
   const navSections = [
@@ -313,7 +315,11 @@ export function AdminSidebar({
               className="p-4 border-b flex items-center justify-between"
               style={{ borderColor: "var(--admin-border)" }}
             >
-              <BrandLogo href="/admin" size="sm" />
+              <BrandLogo
+                href="/admin"
+                size="sm"
+                variant={theme === "light" ? "dark" : "light"}
+              />
               <button
                 type="button"
                 onClick={onCloseMobile}

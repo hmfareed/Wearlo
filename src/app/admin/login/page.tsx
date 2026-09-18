@@ -41,7 +41,7 @@ function AdminLoginForm() {
 
       <div className="w-full max-w-md relative z-10">
         <div className="text-center mb-8 flex flex-col items-center">
-          <BrandLogo href="/" size="lg" className="mb-4" />
+          <BrandLogo href="/" size="lg" layout="stacked" className="mb-4" priority />
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold uppercase tracking-wider mb-2">
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>Store Operations Portal</span>

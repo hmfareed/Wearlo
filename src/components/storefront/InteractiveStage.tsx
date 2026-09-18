@@ -409,7 +409,7 @@ export function InteractiveStage() {
         {/* Top Navbar */}
         <header className="relative z-30 max-w-7xl mx-auto px-8 w-full h-22 flex items-center justify-between">
           {/* Brand Logo */}
-          <BrandLogo href="/" size="md" />
+          <BrandLogo href="/" size="md" priority />
 
           {/* Center Capsule Pill Navigation */}
           <nav className="flex items-center gap-1 p-1 rounded-full bg-neutral-900/80 border border-neutral-800/80 text-xs font-semibold backdrop-blur-md shadow-lg">
@@ -549,7 +549,17 @@ export function InteractiveStage() {
                 </p>
               </div>
 
-              {/* Right Navigation Arrow Circle Button */}
+              {/* Left Navigation Arrow Circle Button (Previous) */}
+              <button
+                onClick={handlePrev}
+                className="absolute -left-4 bottom-12 w-11 h-11 rounded-full bg-black/60 border border-white/20 hover:border-white text-white flex items-center justify-center shadow-2xl transition-all hover:scale-110 cursor-pointer backdrop-blur-sm"
+                aria-label="Previous garment colorway"
+                title={`Previous colorway`}
+              >
+                <ChevronLeft className="w-5 h-5 stroke-[2.5]" />
+              </button>
+
+              {/* Right Navigation Arrow Circle Button (Next) */}
               <button
                 onClick={handleNext}
                 className="absolute -right-4 bottom-12 w-11 h-11 rounded-full bg-black/60 border border-white/20 hover:border-white text-white flex items-center justify-center shadow-2xl transition-all hover:scale-110 cursor-pointer backdrop-blur-sm"

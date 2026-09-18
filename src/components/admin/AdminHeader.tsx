@@ -105,7 +105,12 @@ export function AdminHeader({
           )}
         </button>
 
-        <BrandLogo href="/admin" size="sm" />
+        <BrandLogo
+          href="/admin"
+          size="sm"
+          variant={theme === "light" ? "dark" : "light"}
+          priority
+        />
       </div>
 
       {/* Center: Search Trigger (Cmd+K) */}
