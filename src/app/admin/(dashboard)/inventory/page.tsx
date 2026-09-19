@@ -88,7 +88,6 @@ export default function AdminInventoryPage() {
     const q = searchTerm.toLowerCase().trim();
     if (!q) return true;
     return (
-      v.sku?.toLowerCase().includes(q) ||
       v.productId?.name?.toLowerCase().includes(q) ||
       v.color?.toLowerCase().includes(q) ||
       v.size?.toLowerCase().includes(q)
@@ -193,7 +192,7 @@ export default function AdminInventoryPage() {
           type="text"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="Filter inventory by SKU, product name, color, or size..."
+          placeholder="Filter inventory by product name, color, or size..."
           className="w-full bg-transparent text-xs focus:outline-none placeholder-neutral-500"
           style={{ color: "var(--admin-text)" }}
         />
@@ -248,7 +247,6 @@ export default function AdminInventoryPage() {
                     color: "var(--admin-text-muted)",
                   }}
                 >
-                  <th className="p-4 font-semibold">SKU</th>
                   <th className="p-4 font-semibold">Product</th>
                   <th className="p-4 font-semibold">Colorway</th>
                   <th className="p-4 font-semibold">Size</th>
@@ -263,9 +261,6 @@ export default function AdminInventoryPage() {
 
                   return (
                     <tr key={v._id} className="hover:bg-neutral-850/30 transition-colors">
-                      <td className="p-4 font-mono font-bold" style={{ color: "var(--admin-text)" }}>
-                        {v.sku}
-                      </td>
                       <td className="p-4">
                         <div className="flex items-center gap-2.5">
                           <div className="w-8 h-10 rounded-lg bg-neutral-900 border border-neutral-800 overflow-hidden shrink-0 flex items-center justify-center">
@@ -382,7 +377,7 @@ export default function AdminInventoryPage() {
                               <span>Adjust</span>
                             </button>
                             <button
-                              onClick={() => handleOpenHistory(v._id, `${v.productId?.name || "Product"} (${v.sku})`)}
+                              onClick={() => handleOpenHistory(v._id, v.productId?.name || "Product")}
                               className="p-1 rounded-lg text-neutral-400 hover:text-amber-400"
                               title="View Stock History"
                             >

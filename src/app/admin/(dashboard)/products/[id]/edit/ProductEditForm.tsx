@@ -368,7 +368,6 @@ export function ProductEditForm({ product, categories }: ProductEditFormProps) {
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-neutral-800 text-neutral-400 uppercase tracking-wider">
-                    <th className="pb-3 font-semibold">SKU</th>
                     <th className="pb-3 font-semibold">Size</th>
                     <th className="pb-3 font-semibold">Color</th>
                     <th className="pb-3 font-semibold">Price (GH₵)</th>
@@ -381,15 +380,6 @@ export function ProductEditForm({ product, categories }: ProductEditFormProps) {
                 <tbody className="divide-y divide-neutral-800/60">
                   {variants.map((v, idx) => (
                     <tr key={v._id || idx} className="hover:bg-neutral-850/40">
-                      <td className="py-2.5 pr-2">
-                        <input
-                          type="text"
-                          required
-                          value={v.sku}
-                          onChange={(e) => updateVariantRow(idx, "sku", e.target.value)}
-                          className="w-24 bg-neutral-950 border border-neutral-800 rounded-lg px-2.5 py-1 text-[11px] font-mono text-white focus:border-amber-500 focus:outline-none"
-                        />
-                      </td>
                       <td className="py-2.5 pr-2">
                         <input
                           type="text"

@@ -59,7 +59,6 @@ export function ProductCatalogClient({
       (p.variants &&
         p.variants.some(
           (v: any) =>
-            v.sku.toLowerCase().includes(q) ||
             v.color.toLowerCase().includes(q) ||
             v.size.toLowerCase().includes(q)
         ));
@@ -157,7 +156,7 @@ export function ProductCatalogClient({
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search by title, slug, SKU, color, or size..."
+            placeholder="Search by title, slug, color, or size..."
             className="w-full pl-10 pr-4 py-2 bg-neutral-950 border border-neutral-800 rounded-xl text-xs text-white placeholder-neutral-500 focus:border-amber-500 focus:outline-none"
           />
           {searchTerm && (

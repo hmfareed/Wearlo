@@ -238,9 +238,6 @@ export default function AdminOrderDetailPage({
                       <p className="text-xs mt-0.5" style={{ color: "var(--admin-text-secondary)" }}>
                         {item.color} • Size <span className="font-bold" style={{ color: "var(--admin-text)" }}>{item.size}</span>
                       </p>
-                      <p className="text-[11px] font-mono text-neutral-500">
-                        SKU: {item.sku}
-                      </p>
                     </div>
                   </div>
 
